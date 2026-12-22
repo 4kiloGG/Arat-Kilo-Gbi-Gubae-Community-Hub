@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 
 /**
- * 4-column footer matching the original site's design.
- * Brand info, quick links, contact, and YouTube channels.
+ * Shared brand, navigation, and contact footer.
  */
 export default function Footer() {
   return (
@@ -15,7 +14,7 @@ export default function Footer() {
               <i className="fas fa-church"></i> Arat Kilo Gibi Gubae
             </p>
             <p className="footer-description">
-              Bible study, resources, results, and community updates in one place.
+              Bible study, resources, and community updates in one place.
             </p>
             <p className="footer-note">
               Built to support study, participation, and clear community communication.
@@ -27,13 +26,10 @@ export default function Footer() {
             <h3>Quick Links</h3>
             <ul className="footer-links">
               <li><Link to="/">Home</Link></li>
-              <li><Link to="/results">Results</Link></li>
               <li><Link to="/resources">Resources</Link></li>
               <li><Link to="/gallery">Gallery</Link></li>
-              <li><Link to="/links">Links</Link></li>
-              <li><Link to="/courses">Courses</Link></li>
+              <li><Link to="/bahre-hasab">ባህረ ሐሳብ</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
-              <li><Link to="/admin" style={{ opacity: 0.5, fontSize: '0.8rem' }}>Admin Login</Link></li>
             </ul>
           </div>
 

@@ -27,25 +27,13 @@ export default function HomePage() {
       <section className="hero">
         <h2>Welcome to Arat Kilo Gibi Gubae</h2>
         <p>
-          Your portal for academic excellence and spiritual wisdom. Track your progress, find resources, and stay connected.
+          A community hub for spiritual learning, resources, events, and service.
         </p>
 
         <div className="feature-grid">
-          <Link to="/results" className="feature-card">
-            <h3>Latest Results</h3>
-            <p>Check the cumulative leaderboard and see who's leading the way in our latest quizzes.</p>
-          </Link>
           <Link to="/resources" className="feature-card">
             <h3>Resources</h3>
-            <p>Access spiritual guides, academic materials, and session notes from our recent gatherings.</p>
-          </Link>
-          <Link to="/links" className="feature-card">
-            <h3>Quick Links</h3>
-            <p>Social media channels, registration forms, and important community platforms.</p>
-          </Link>
-          <Link to="/courses" className="feature-card">
-            <h3>Courses</h3>
-            <p>Coming Soon! certification programs and spiritual growth courses.</p>
+            <p>Find spiritual guides, academic materials, and study resources.</p>
           </Link>
           <Link to="/bahre-hasab" className="feature-card">
             <h3>ባህረ ሐሳብ</h3>

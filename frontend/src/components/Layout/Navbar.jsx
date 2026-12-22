@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 
 /**
  * Sticky navigation bar with logo, nav links, and mobile hamburger menu.
- * Exact replica of the original site's nav structure.
+ * Shared navigation for the currently implemented design pages.
  */
 export default function Navbar() {
   const location = useLocation();
@@ -19,18 +19,10 @@ export default function Navbar() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Close menu on route change
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location]);
-
   const navItems = [
     { path: '/', label: 'Home' },
-    { path: '/results', label: 'Results' },
     { path: '/resources', label: 'Resources' },
     { path: '/gallery', label: 'Gallery' },
-    { path: '/links', label: 'Links' },
-    { path: '/courses', label: 'Courses' },
     { path: '/bahre-hasab', label: 'ባህረ ሐሳብ' },
     { path: '/contact', label: 'Contact Us' },
   ];

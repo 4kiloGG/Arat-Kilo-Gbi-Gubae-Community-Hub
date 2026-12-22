@@ -1,16 +1,24 @@
-# React + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite single-page application. API request and response shapes are defined in [`../docs/openapi.yaml`](../docs/openapi.yaml); the backend is not implemented yet.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+Use `npm run build` for a production build and `npm run lint` for ESLint. Set `VITE_API_PROXY_TARGET` in `.env.local` to point the Vite `/api` proxy at a local API service; it defaults to `http://localhost:8000`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Page routes
 
-## Expanding the ESLint configuration
+| Path | Current page |
+| --- | --- |
+| `/` | Home |
+| `/resources` | Academic and spiritual resources |
+| `/gallery` | Gallery |
+| `/bahre-hasab` | Ethiopian Orthodox calendar |
+| `/contact` | Contact and feedback form |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Routes still needed for the approved product scope are listed in [`../docs/architecture.md`](../docs/architecture.md#baseline-gaps).
