@@ -3,7 +3,7 @@ import { submitContactForm } from '../services/api';
 
 /**
  * Contact Us page — Contact info cards and feedback form.
- * Submits to FastAPI backend → SQLite.
+ * Submits a public service request through the versioned API contract.
  */
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -28,7 +28,7 @@ export default function ContactPage() {
     try {
       await submitContactForm(formData);
       setSuccess(true);
-      setFormData({ name: '', email: '', subject: '', improvements: '', features: '', experience: '', message: '' });
+      setFormData({ name: '', email: '', subject: '', improvements: '', features: '', experience: '', message: '', honeypot: '' });
     } catch (err) {
       // Show the actual error message from the backend if available
       const msg = err.message || 'We could not verify your submission.';

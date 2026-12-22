@@ -310,13 +310,24 @@ CREATE TABLE resources (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   category    text NOT NULL CHECK (category IN ('spiritual','academic')),
   title       text NOT NULL,
+  english_title text,
   author      text,
   department  text,
   batch_year  int CHECK (batch_year BETWEEN 1 AND 7),
+  description text,
   media_id    bigint REFERENCES media_assets,
   link_url    text CHECK (link_url ~ '^https://'),
+  is_available boolean NOT NULL DEFAULT true,
   is_published boolean NOT NULL DEFAULT false,
-  CHECK (num_nonnulls(media_id, link_url) = 1)
+  CHECK (num_nonnulls(media_id, link_url) <= 1)
+);
+CREATE TABLE resource_chapters (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  resource_id   bigint NOT NULL REFERENCES resources ON DELETE CASCADE,
+  chapter_number int NOT NULL CHECK (chapter_number > 0),
+  label         text NOT NULL,
+  link_url      text NOT NULL CHECK (link_url ~ '^https://'),
+  UNIQUE (resource_id, chapter_number)
 );
 
 -- 7. HYMNS AND GALLERY ------------------------------------------------------
@@ -401,11 +412,16 @@ CREATE UNIQUE INDEX copy_one_open_loan ON book_loans (copy_id) WHERE returned_on
 CREATE TABLE service_requests (
   id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   type            text NOT NULL CHECK (type IN ('contact','deacon','teaching','labour','graduate','other')),
-  requester_name  text NOT NULL,
-  organisation    text,
-  phone           text,
+  subject         text NOT NULL DEFAULT 'general'
+                  CHECK (subject IN ('general','feedback','feature_request','bug_report','suggestion','other')),
+  requester_name  text NOT NULL CHECK (length(requester_name) BETWEEN 1 AND 200),
+  organisation    text CHECK (organisation IS NULL OR length(organisation) <= 200),
+  phone           text CHECK (phone IS NULL OR length(phone) <= 30),
   email           citext,
   message         text NOT NULL CHECK (length(message) <= 5000),
+  improvements    text CHECK (improvements IS NULL OR length(improvements) <= 3000),
+  suggested_features text CHECK (suggested_features IS NULL OR length(suggested_features) <= 3000),
+  experience      text CHECK (experience IS NULL OR experience IN ('excellent','good','average','poor')),
   status          text NOT NULL DEFAULT 'new' CHECK (status IN ('new','in_progress','done','rejected','spam')),
   assigned_to     bigint REFERENCES users,
   created_at      timestamptz NOT NULL DEFAULT now(),
@@ -480,8 +496,10 @@ CREATE TABLE leadership_teams (
 );
 CREATE TABLE social_links (
   id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  scope      text NOT NULL CHECK (scope IN ('local','wider')),
   purpose    text NOT NULL CHECK (purpose IN ('main','daily_reading','gallery','hymns','youtube','map','shop')),
   label      text NOT NULL,
+  description text NOT NULL,
   url        text NOT NULL CHECK (url ~ '^https://'),
   sort_order int NOT NULL DEFAULT 0
 );
