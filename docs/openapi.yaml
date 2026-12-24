@@ -1,0 +1,720 @@
+openapi: 3.1.0
+info:
+  title: Arat Kilo Gibi Gubae API
+  version: 1.0.0-draft
+  summary: Contract for the community website and member services
+  description: |
+    Design contract only. No API server currently implements these operations.
+    Phase 1 operations are public website features. Phase 2 operations require
+    authentication and must remain unavailable until authorization and consent
+    behavior are implemented.
+servers:
+  - url: /api/v1
+    description: Same-origin API base path
+tags:
+  - name: System
+  - name: Public content
+  - name: Bible study
+  - name: Members
+  - name: Service requests
+  - name: Staff
+paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Check API availability
+      security: []
+      responses:
+        '200':
+          description: API is ready to accept requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version]
+                properties:
+                  status: { type: string, const: ok }
+                  version: { type: string, example: 1.0.0 }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /auth/sessions:
+    post:
+      tags: [Members]
+      operationId: createSession
+      summary: Sign in with a verified member account
+      description: Phase 2. Account creation and phone verification are not defined by this operation.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [phone, password]
+              properties:
+                phone: { type: string, description: E.164 format, example: '+251911000000' }
+                password: { type: string, format: password, minLength: 1 }
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accessToken, tokenType, expiresAt]
+                properties:
+                  accessToken: { type: string }
+                  tokenType: { type: string, const: Bearer }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/sessions/current:
+    delete:
+      tags: [Members]
+      operationId: revokeCurrentSession
+      summary: Sign out the current session
+      responses:
+        '204': { description: Session revoked }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /divisions:
+    get:
+      tags: [Public content]
+      operationId: listDivisions
+      summary: List active divisions and sub-divisions
+      security: []
+      responses:
+        '200':
+          description: Active divisions ordered for display
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Division' } }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /posts:
+    get:
+      tags: [Public content]
+      operationId: listPosts
+      summary: List published announcements and advertisements
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/PostKind' }
+        - name: division
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Published posts only
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Post' } }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /events:
+    get:
+      tags: [Public content]
+      operationId: listEvents
+      summary: List public event occurrences
+      security: []
+      parameters:
+        - name: from
+          in: query
+          description: Inclusive Gregorian date
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Inclusive Gregorian date
+          schema: { type: string, format: date }
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/EventCategory' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Public event occurrences in start-time order
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/EventOccurrence' } }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /resources:
+    get:
+      tags: [Public content, Bible study]
+      operationId: listResources
+      summary: List published spiritual or academic resources
+      security: []
+      parameters:
+        - name: category
+          in: query
+          required: true
+          schema: { type: string, enum: [spiritual, academic] }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Published resources for the requested category
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Resource' } }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /reading-plans:
+    get:
+      tags: [Bible study]
+      operationId: listReadingPlans
+      summary: List active Bible study plans
+      security: []
+      responses:
+        '200':
+          description: Available plans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ReadingPlan' } }
+        default: { $ref: '#/components/responses/Problem' }
+  /reading-plans/{planId}/items:
+    get:
+      tags: [Bible study]
+      operationId: listReadingPlanItems
+      summary: List readings in a plan
+      security: []
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Readings ordered by day number
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ReadingItem' } }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /members/me/reading-progress/{itemId}:
+    put:
+      tags: [Bible study, Members]
+      operationId: markReadingComplete
+      summary: Mark a reading item complete for the current member
+      description: Phase 2. Idempotent; the user identity comes from the bearer token, never the request body.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Reading marked complete }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /hymns:
+    get:
+      tags: [Public content]
+      operationId: listHymns
+      summary: List published hymns and media links
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Published hymns
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Hymn' } }
+        default: { $ref: '#/components/responses/Problem' }
+  /gallery/albums:
+    get:
+      tags: [Public content]
+      operationId: listAlbums
+      summary: List published gallery albums
+      security: []
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string, enum: [journey, graduation, other] }
+        - name: yearEc
+          in: query
+          schema: { type: integer, minimum: 1900, maximum: 2200 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Published albums
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Album' } }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /service-requests:
+    post:
+      tags: [Service requests]
+      operationId: createServiceRequest
+      summary: Submit public feedback or a request for service
+      description: The server must rate-limit and validate submissions. Ignore the honeypot field when it is non-empty and return the same accepted response.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceRequestInput' }
+      responses:
+        '202':
+          description: Accepted for staff review
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, createdAt]
+                properties:
+                  id: { type: string }
+                  status: { type: string, const: new }
+                  createdAt: { type: string, format: date-time }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /members/me:
+    get:
+      tags: [Members]
+      operationId: getCurrentMember
+      summary: Get the authenticated member profile
+      responses:
+        '200':
+          description: Current member profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemberProfile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /members/me/family:
+    get:
+      tags: [Members]
+      operationId: getMyFamily
+      summary: Get the current member's family and permitted contacts
+      description: Phase 2. Return only fields authorized for this member; never expose other members' private profiles.
+      responses:
+        '200':
+          description: Current family allocation, or null when not allocated
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/FamilyAssignment' }
+                  - type: 'null'
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /members/me/attendance:
+    get:
+      tags: [Members]
+      operationId: getMyAttendance
+      summary: Get the current member's recorded attendance
+      description: Phase 2. Member can only read their own attendance.
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Attendance history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AttendanceRecord' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /members/me/notifications:
+    get:
+      tags: [Members]
+      operationId: listMyNotifications
+      summary: List notifications for the current member
+      description: Phase 2.
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Member notifications
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /members/me/notifications/{notificationId}:
+    patch:
+      tags: [Members]
+      operationId: markNotificationRead
+      summary: Mark one of the current member's notifications as read
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [read]
+              properties:
+                read: { type: boolean, const: true }
+      responses:
+        '204': { description: Notification marked as read }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+  /volunteer-opportunities:
+    get:
+      tags: [Public content]
+      operationId: listVolunteerOpportunities
+      summary: List open public volunteer opportunities
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Open opportunities
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/VolunteerOpportunity' } }
+        default: { $ref: '#/components/responses/Problem' }
+  /volunteer-opportunities/{opportunityId}/signups:
+    post:
+      tags: [Members]
+      operationId: signUpForVolunteerOpportunity
+      summary: Sign up the current member for an opportunity
+      description: Phase 2. A member may have one active signup per opportunity.
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Signup created }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque session token
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: 1-based page number
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      description: Maximum number of returned items
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    Problem:
+      description: Request failed
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        code: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+    ItemPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+    Division:
+      type: object
+      required: [id, slug, name, sortOrder]
+      properties:
+        id: { type: string }
+        parentId: { type: [string, 'null'] }
+        slug: { type: string }
+        name: { type: string, description: Display name; Amharic is the initial content language. }
+        summary: { type: [string, 'null'] }
+        details: { type: [string, 'null'] }
+        sortOrder: { type: integer }
+    PostKind:
+      type: string
+      enum: [announcement, course_ad, volunteer_call, incident, abnet]
+    Post:
+      type: object
+      required: [id, divisionId, kind, title, createdAt]
+      properties:
+        id: { type: string }
+        divisionId: { type: string }
+        kind: { $ref: '#/components/schemas/PostKind' }
+        title: { type: string }
+        body: { type: [string, 'null'] }
+        coverUrl: { type: [string, 'null'], format: uri }
+        publishedAt: { type: string, format: date-time }
+        expiresAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+    EventCategory:
+      type: string
+      enum: [prayer, liturgy, course, tsiwa, abnet, journey, graduation, other]
+    EventOccurrence:
+      type: object
+      required: [id, eventId, title, category, startsAt, cancelled]
+      properties:
+        id: { type: string }
+        eventId: { type: string }
+        title: { type: string }
+        category: { $ref: '#/components/schemas/EventCategory' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: [string, 'null'], format: date-time }
+        location: { type: [string, 'null'] }
+        cancelled: { type: boolean }
+    Resource:
+      type: object
+      required: [id, category, title, available]
+      properties:
+        id: { type: string }
+        category: { type: string, enum: [spiritual, academic] }
+        title: { type: string }
+        englishTitle: { type: [string, 'null'] }
+        author: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        url: { type: [string, 'null'], format: uri }
+        available: { type: boolean }
+        chapters:
+          type: array
+          items:
+            type: object
+            required: [number, label]
+            properties:
+              number: { type: integer, minimum: 1 }
+              label: { type: string }
+              url: { type: string, format: uri }
+    ReadingPlan:
+      type: object
+      required: [id, title, testament, yearEc]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        testament: { type: string, enum: [old, new] }
+        yearEc: { type: integer }
+    ReadingItem:
+      type: object
+      required: [id, dayNumber, passage]
+      properties:
+        id: { type: string }
+        dayNumber: { type: integer, minimum: 1 }
+        date: { type: [string, 'null'], format: date }
+        passage: { type: string }
+        topic: { type: [string, 'null'] }
+        linkUrl: { type: [string, 'null'], format: uri }
+    Hymn:
+      type: object
+      required: [id, title, media]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        lyrics: { type: [string, 'null'] }
+        volume: { type: [string, 'null'] }
+        media:
+          type: array
+          items:
+            type: object
+            required: [kind, url]
+            properties:
+              kind: { type: string, enum: [audio, video] }
+              url: { type: string, format: uri }
+    Album:
+      type: object
+      required: [id, kind, yearEc, title, photos]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [journey, graduation, other] }
+        yearEc: { type: integer }
+        semester: { type: [integer, 'null'], enum: [1, 2, null] }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        coverUrl: { type: [string, 'null'], format: uri }
+        photos:
+          type: array
+          items:
+            type: object
+            required: [url, altText]
+            properties:
+              url: { type: string, format: uri }
+              altText: { type: string }
+              caption: { type: [string, 'null'] }
+    ServiceRequestInput:
+      type: object
+      required: [type, subject, requesterName, message]
+      anyOf:
+        - required: [email]
+          properties:
+            email: { type: string, format: email }
+        - required: [phone]
+          properties:
+            phone: { type: string, minLength: 8, maxLength: 30 }
+      properties:
+        type: { type: string, enum: [contact, deacon, teaching, labour, graduate, other] }
+        subject: { type: string, enum: [general, feedback, feature_request, bug_report, suggestion, other] }
+        requesterName: { type: string, minLength: 1, maxLength: 200 }
+        organisation: { type: [string, 'null'], maxLength: 200 }
+        phone: { type: [string, 'null'], maxLength: 30 }
+        email: { type: [string, 'null'], format: email }
+        message: { type: string, maxLength: 5000 }
+        improvements: { type: [string, 'null'], maxLength: 3000 }
+        suggestedFeatures: { type: [string, 'null'], maxLength: 3000 }
+        experience: { type: [string, 'null'], enum: [excellent, good, average, poor, null] }
+        honeypot: { type: [string, 'null'], maxLength: 200, writeOnly: true }
+    MemberProfile:
+      type: object
+      required: [id, fullName, status]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        email: { type: [string, 'null'], format: email }
+        phone: { type: string }
+        status: { type: string, enum: [active, graduated] }
+    FamilyAssignment:
+      type: object
+      required: [familyId, familyName, yearEc]
+      properties:
+        familyId: { type: string }
+        familyName: { type: string }
+        yearEc: { type: integer }
+        hawaryaName: { type: [string, 'null'] }
+        permittedContact: { type: [string, 'null'] }
+        confessionFather:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                phone: { type: [string, 'null'] }
+    AttendanceRecord:
+      type: object
+      required: [gatheringId, gatheringType, date, status]
+      properties:
+        gatheringId: { type: string }
+        gatheringType: { type: string }
+        date: { type: string, format: date }
+        status: { type: string, enum: [present, absent, excused] }
+    Notification:
+      type: object
+      required: [id, kind, title, createdAt, read]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [attendance, incident, announcement, system] }
+        title: { type: string }
+        body: { type: [string, 'null'] }
+        linkPath: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+    VolunteerOpportunity:
+      type: object
+      required: [id, title, status, urgent]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        startsAt: { type: [string, 'null'], format: date-time }
+        location: { type: [string, 'null'] }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        urgent: { type: boolean }
+        status: { type: string, enum: [open, closed, cancelled] }
+
+security:
+  - bearerAuth: []

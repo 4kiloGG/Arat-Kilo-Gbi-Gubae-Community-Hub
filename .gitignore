@@ -1,89 +1,39 @@
-# Environments
-venv/
-.venv/
-env/
-/bin/
-/include/
-/lib/
-/share/
-pyvenv.cfg
-pip-selfcheck.json
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+frontend/.env.local
 
-# IDEs
-.idea/
-.vscode/
-*.swp
-*.swo
-individual/
-# Project specific
-status.txt
-cumulative_data.txt
-venv/
-ideas/draft.txt
-docs/CumulativeLeaderboard.md
-docs/Idea.md
-googleTag.html
-docs/additional.txt
-data/raw/MattewMarkLuke.txt.bak
-data/raw/MattewMarkLuke.txt
-data/raw/Acts10.txt
-data/processed/MattewMarkLuke_cleaned.txt
-data/processed/Acts10Cleaned.txt
-data/johnonly.txt
-data/quizRankData.txt
-data/processed/individual/Luke_Cleaned.txt
-data/processed/individual/Other_Gospels_Cleaned.txt
-data/raw/AllGospels_Final_Combined.txt
-data/raw/AllGospels_Combined.txt
-data/processed/individual/Matthew_Luke_Combined_Cleaned.txt
-data/processed/individual/Mark_Cleaned.txt
-data/raw/johnonly.txt
-scripts/detect_duplicates.py
-scripts/generate_combined_rankings.py
-GOOGLE_SHEETS_SETUP.md
-scripts/contact_form_script.gs
-scripts/ultra_simple.gs
-scripts/post_contact_script.gs
-scripts/debug_post_script.gs
-scripts/simple_contact_script.gs
-scripts/debug_script.gs
-simple_test.html
-post_test.html
-
-# Unignore necessary deployment files
-!scripts/generate_combined_rankings.py
-!data/processed/*.csv
-scripts/generate_combined_rankings.py
-WebsiteTestFiles/test_google_sheets.html
-data/raw/Romans.text
-data/processed/Romans_cleaned.txt
-data/processed/Romans_cleaned.csv
-data/raw/FirstCorintians.txt
-data/raw/FirstCorintians.txt.bak
-data/processed/FirstCorintians_cleaned.txt
-data/processed/Romans_cleaned_leaderboard.csv
-
-# Node.js
+# Node and Vite
 node_modules/
+frontend/node_modules/
+frontend/dist/
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
-.npm
-package-lock.json
+pnpm-debug.log*
 
-# Python
+# Python tooling and caches
+venv/
+.venv/
+fvenv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Local folders
-fvenv/
-data/raw/
-frontend/.gitignore
-docs/Acts_QA.txt
-data/processed/Gelatians-2ndTimothy_cleaned.txt
-data/processed/secondCorinth_cleaned.txt
+# Local data and logs
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

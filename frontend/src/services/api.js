@@ -1,75 +1,79 @@
-/**
- * API service layer for communicating with the FastAPI backend.
- */
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
-const API_BASE = '/api';
-
-/**
- * Generic fetch wrapper with error handling.
- */
-async function apiFetch(endpoint, options = {}) {
-  try {
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.detail || `Request failed with status ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error(`API Error [${endpoint}]:`, error);
-    throw error;
+async function apiFetch(path, options = {}) {
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
   }
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  if (response.status === 204) return undefined;
+
+  const contentType = response.headers.get('content-type') || '';
+  const body = contentType.includes('json')
+    ? await response.json().catch(() => null)
+    : null;
+
+  if (!response.ok) {
+    throw new Error(body?.detail || body?.title || `Request failed (${response.status})`);
+  }
+
+  return body;
 }
 
-// ============ Leaderboard API ============
+const listItems = (response) => response?.items ?? [];
 
-export async function getLeaderboardTabs() {
-  return apiFetch('/leaderboard/tabs');
-}
+export function submitContactForm(formData) {
+  const subjectTypes = {
+    general: 'contact',
+    feedback: 'feedback',
+    feature: 'feature_request',
+    bug: 'bug_report',
+    suggestion: 'suggestion',
+    other: 'other',
+  };
+  const message = [formData.message, formData.improvements, formData.features]
+    .filter(Boolean)
+    .join('\n\n');
 
-export async function getLeaderboard(book) {
-  return apiFetch(`/leaderboard/${book}`);
-}
-
-// ============ Contact API ============
-
-export async function submitContactForm(formData) {
-  return apiFetch('/contact/', {
+  return apiFetch('/service-requests', {
     method: 'POST',
-    body: JSON.stringify(formData),
+    body: JSON.stringify({
+      type: 'contact',
+      subject: subjectTypes[formData.subject] || 'general',
+      requesterName: formData.name,
+      email: formData.email,
+      message,
+      improvements: formData.improvements || null,
+      suggestedFeatures: formData.features || null,
+      experience: formData.experience || null,
+      honeypot: formData.honeypot || '',
+    }),
   });
 }
 
-// ============ Resources API ============
-
 export async function getSpiritualResources() {
-  return apiFetch('/resources/spiritual');
+  return listItems(await apiFetch('/resources?category=spiritual'));
 }
 
-export async function getSpiritualQuestions() {
-  return apiFetch('/resources/questions');
+export function createSession(phone, password) {
+  return apiFetch('/auth/sessions', {
+    method: 'POST',
+    body: JSON.stringify({ phone, password }),
+  });
+}
+
+export function revokeCurrentSession(token) {
+  return apiFetch('/auth/sessions/current', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export async function getAcademicResources() {
-  return apiFetch('/resources/academic');
+  return listItems(await apiFetch('/resources?category=academic'));
 }
 
-// ============ Links API ============
-
-export async function getAllLinks() {
-  return apiFetch('/links/all');
-}
-
-// ============ Health Check ============
-
-export async function healthCheck() {
+export function healthCheck() {
   return apiFetch('/health');
 }

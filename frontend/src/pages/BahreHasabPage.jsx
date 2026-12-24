@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 
 /**
  * Bahre Hasab (ባህረ ሐሳብ) — Ethiopian Orthodox Calendar Calculator.
@@ -15,7 +15,6 @@ function calculate(year) {
   const evangelist = evangelists[ameteAlem % 4];
   const meskerem1DayIdx = (ameteAlem + Math.floor(ameteAlem / 4)) % 7;
   const wember = (ameteAlem - 1) % 19;
-  const abeqte = (wember * 11) % 30;
   let metqe = (wember * 19) % 30;
   if (metqe === 0) metqe = 30;
 
@@ -109,23 +108,20 @@ export default function BahreHasabPage() {
   const now = new Date();
   const estYear = now.getFullYear() - (now.getMonth() < 8 || (now.getMonth() === 8 && now.getDate() < 11) ? 8 : 7);
   const [year, setYear] = useState(estYear);
-  const [results, setResults] = useState(null);
-
-  useEffect(() => {
+  const [calculatedYear, setCalculatedYear] = useState(estYear);
+  const results = useMemo(() => {
     try {
-      setResults(calculate(parseInt(year)));
+      return calculate(calculatedYear);
     } catch {
-      setResults(null);
+      return null;
     }
-  }, []);
+  }, [calculatedYear]);
 
   const handleCalculate = () => {
-    try {
-      setResults(calculate(parseInt(year)));
-      if ('vibrate' in navigator) navigator.vibrate(50);
-    } catch {
-      setResults(null);
-    }
+    const parsedYear = Number.parseInt(year, 10);
+    if (Number.isNaN(parsedYear)) return;
+    setCalculatedYear(parsedYear);
+    if ('vibrate' in navigator) navigator.vibrate(50);
   };
 
   const fixed = results ? results.holidays.filter(h => h.type === 'fixed') : [];

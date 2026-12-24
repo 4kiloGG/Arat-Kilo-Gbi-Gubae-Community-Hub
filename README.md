@@ -1,185 +1,44 @@
-<div align="center">
-  <img src="assets/img/banner.svg" alt="Arat Kilo Gibi Gubae Banner" width="100%">
+# Arat Kilo Gibi Gubae website
 
-  <br>
+The active application is a React single-page app built with Vite. The repository also contains the agreed product requirements, a PostgreSQL schema draft, and a contract-first API specification. The backend described by the API contract has not been implemented yet.
 
-  <img src="assets/img/separator.svg" alt="Separator" width="100%">
+## Start the frontend
 
-  <p><i>The current web hub for Bible study, resources, leaderboard access, and community connections.</i></p>
+Requirements: a Node.js version supported by the Vite version listed in `frontend/package.json`, plus npm.
 
-  [![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)](https://arat-kilo-gibi-gubae-community-hub.vercel.app/index.html)
-  [![Frontend](https://img.shields.io/badge/Frontend-Static_Website-064e3b?style=for-the-badge)](https://arat-kilo-gibi-gubae-community-hub.vercel.app/index.html)
-  [![Theme](https://img.shields.io/badge/Theme-Deep_Green_%26_Gold-c19b4a?style=for-the-badge)](https://arat-kilo-gibi-gubae-community-hub.vercel.app/index.html)
-</div>
-
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-## Project Overview
-
-This repository contains the current multi-page website for **Arat Kilo Gibi Gubae**.
-
-It is a static front-end site built with **HTML, CSS, and vanilla JavaScript** and focused on Bible study, community communication, quiz results, learning resources, and Orthodox calendar support.
-
-### Live Website
-
-- [Open the deployed site](https://arat-kilo-gibi-gubae-community-hub.vercel.app/index.html)
-
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-## What The Website Currently Does
-
-### Home
-- Introduces the community and the purpose of the site.
-- Links users into the main sections of the platform.
-- Highlights gallery content and general community navigation.
-
-### Results Page
-- Displays cumulative Bible study leaderboard views.
-- Uses tabbed navigation to switch between leaderboard datasets.
-- Loads leaderboard data dynamically from CSV files referenced in the page.
-- Shows:
-  - podium/top champions
-  - searchable ranking table
-  - weighted scoring summary
-- Uses shared client-side logic from [`assets/js/script.js`](./assets/js/script.js).
-
-### Resources Page
-- Splits content into:
-  - academic support
-  - spiritual resources
-- Includes academic placeholders such as subject notes and old exams.
-- Links directly to Gospel study materials hosted on Google Docs.
-- Tracks chapter/resource links as "read" in the browser using `localStorage`.
-
-### Links Page
-- Collects important community and church-related links.
-- Includes local community Telegram channels and related external resources.
-- Serves as the quick outbound navigation hub for the wider network.
-
-### Gallery Page
-- Displays community images from the local `assets/img` folder.
-- Uses the shared visual system and gallery interactions already present in the site.
-
-### Courses Page
-- Currently acts as a "Coming Soon" page.
-- Presents future courses and certifications as planned features, not active functionality.
-
-### Bahre Hasab Page
-- Provides a client-side Ethiopian Orthodox calendar calculator.
-- Calculates fixed and movable feasts/fasts for a selected Ethiopian year.
-- Uses [`assets/js/bahre-hasab.js`](./assets/js/bahre-hasab.js) for the calendar logic and rendering.
-
-### Contact Page
-- Shows direct contact options and a feedback form.
-- Supports:
-  - name and email input
-  - subject selection
-  - improvement and feature feedback
-  - experience rating
-  - additional comments
-- Sends submissions to a configured Google Apps Script endpoint.
-- Includes improved inline status messaging and accessibility-focused form updates.
-
-### Shared Footer
-- A shared footer now appears across all pages.
-- Includes:
-  - brand summary
-  - quick links
-  - Telegram/location contact links
-  - YouTube channel links for related Gibi Gubae communities
-
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-## Current Front-End Stack
-
-| Layer | Current Implementation |
-| :--- | :--- |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Shared Assets | [`assets/css/style.css`](./assets/css/style.css), [`assets/js/script.js`](./assets/js/script.js), [`assets/js/bahre-hasab.js`](./assets/js/bahre-hasab.js) |
-| Typography | Google Fonts |
-| Media | Local assets in [`assets/img`](./assets/img) |
-| Deployment Style | Static website |
-
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-## Repository Structure
-
-```text
-.
-|-- assets/
-|   |-- css/
-|   |   `-- style.css
-|   |-- img/
-|   `-- js/
-|       |-- bahre-hasab.js
-|       `-- script.js
-|-- bahre-hasab.html
-|-- contact Us.html
-|-- courses.html
-|-- gallery.html
-|-- index.html
-|-- links.html
-|-- resources.html
-|-- results.html
-`-- README.md
+```sh
+cd frontend
+npm install
+npm run dev
 ```
 
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
+The Vite server prints the local URL. Build and lint commands are `npm run build` and `npm run lint`, run from `frontend/`.
 
-## Data And Integration Notes
+## Project map
 
-### Leaderboards
-- The results page expects CSV leaderboard files under `data/processed/...`.
-- The shared script fetches those files in the browser at runtime.
+| Path | Purpose | Status |
+| --- | --- | --- |
+| `frontend/` | React + Vite application | Active |
+| `database/gibi_gubae_schema.sql` | PostgreSQL data model proposal | Design draft; not applied |
+| `docs/Requirements document.md` | Collected product requirements | Source input; unresolved items are listed in the architecture guide |
+| `docs/openapi.yaml` | HTTP API contract | Design contract; no server implementation yet |
+| `docs/bible-study-reading-plan-draft.txt` | Proposed Bible study reading plan | Draft input with placeholder links |
+| `docs/architecture.md` | Project boundaries, conventions, and decisions | Maintainer guide |
+| `frontend/ui design/` | Approved visual references and editable design | Design input |
 
-### Contact Form
-- The contact form depends on a Google Apps Script URL configured directly in [`contact Us.html`](./contact%20Us.html).
-- Feedback submissions are connected through a Google Apps Script workflow.
+## API status
 
-### Manifest / PWA
-- The site includes browser/app-style metadata and PWA-oriented page setup.
+The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). API routes currently have no server implementation. The Vite proxy can forward `/api` to a local service at `http://localhost:8000`; public requests will fail until that service is built. Do not add endpoints without updating the OpenAPI contract first.
 
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
+## Task workflow
 
-## Python Files In The Repo
+1. Read [`docs/architecture.md`](docs/architecture.md) and the relevant section of the requirements.
+2. Treat the OpenAPI file as the source of truth for request and response shapes.
+3. Keep changes in the owning area (`frontend/`, `database/`, or API implementation when added).
+4. Add or update tests with implementation tasks and run the checks listed in the frontend package scripts.
 
-The repository also includes Python dependencies in [`requirements.txt`](./requirements.txt) and references to scripts in `.gitignore`, but the checked-in website itself is currently a **static front-end experience**.
+## Deployment
 
-Based on the files available in this repo right now:
-- the active website is powered primarily by static HTML/CSS/JS
-- Python is not required to view the site pages locally
-- some data preparation or support scripts may exist outside the currently visible checked-in files
+Vercel builds the frontend from `frontend/`. The API needs a separately implemented and deployed service before API-backed pages can work in production. See [`vercel.json`](vercel.json) and the deployment notes in the architecture guide.
 
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-## Running The Site Locally
-
-Because this is a static site, the simplest way to run it is with a local static server.
-
-Example with Python:
-
-```bash
-python -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000/
-```
-
-<img src="assets/img/separator.svg" alt="Separator" width="100%">
-
-<div align="center">
-  <p><b>Maintained for Arat Kilo Gibi Gubae</b></p>
-  <p><i>Website hub for study, results, resources, and community links.</i></p>
-
-  <p>
-    <a href="https://arat-kilo-gibi-gubae-community-hub.vercel.app/index.html">Live Site</a>
-  </p>
-
-  <p>
-    <a href="mailto:tsegasolomon538@gmail.com">Email</a> |
-    <a href="https://linkedin.com/in/solomontsega">LinkedIn</a>
-  </p>
-</div>
+GitHub Actions runs the frontend lint and production build on pushes and pull requests targeting `main`, `dev`, or `fullstack`.

@@ -1,8 +1,6 @@
-import { Link } from 'react-router-dom';
-
 /**
  * Bible Study Curriculum Page
- * Displays 4 main study years as wide interactive cards.
+ * Displays the four curriculum years from the current study plan.
  */
 export default function BibleStudyPage() {
     const curriculumItems = [
@@ -12,7 +10,6 @@ export default function BibleStudyPage() {
             subtitle: 'New Testament',
             description: 'An in-depth study of the Gospels, Acts, and the Epistles, focusing on the life and teachings of Jesus Christ.',
             icon: '✝️',
-            path: '/bible-study/year-1'
         },
         {
             id: 2,
@@ -20,7 +17,6 @@ export default function BibleStudyPage() {
             subtitle: 'Old Testament',
             description: 'Exploring the Pentateuch, Historical Books, and the Prophets to understand the foundations of our faith.',
             icon: '📜',
-            path: '/bible-study/year-2'
         },
         {
             id: 3,
@@ -28,7 +24,6 @@ export default function BibleStudyPage() {
             subtitle: 'Old Testament',
             description: 'Continuing the journey through Wisdom Literature and the later Prophets of the Old Testament.',
             icon: '🏺',
-            path: '/bible-study/year-3'
         },
         {
             id: 4,
@@ -36,7 +31,6 @@ export default function BibleStudyPage() {
             subtitle: 'Patristics',
             description: 'Studying the life, works, and theology of the Holy Fathers and the history of the early Church.',
             icon: '⛪',
-            path: '/bible-study/year-4'
         }
     ];
 
@@ -50,6 +44,9 @@ export default function BibleStudyPage() {
             </header>
 
             <main id="main" className="container">
+                <figure className="bible-study-quote">
+                    <img src="/assets/img/bible-study-quote.png" alt="Amharic Bible study quote" />
+                </figure>
                 <section className="curriculum-section">
                     <div className="curriculum-grid">
                         {curriculumItems.map((item) => (
@@ -61,7 +58,7 @@ export default function BibleStudyPage() {
                                         <h3 className="curriculum-title">{item.subtitle}</h3>
                                     </div>
                                     <p className="curriculum-desc">{item.description}</p>
-                                    <Link to={item.path} className="btn-secondary">Explore Modules</Link>
+                                    <p className="curriculum-status">Detailed lessons will be added here.</p>
                                 </div>
                             </div>
                         ))}
@@ -75,6 +72,24 @@ export default function BibleStudyPage() {
             grid-template-columns: 1fr;
             gap: 2rem;
             margin-top: 3rem;
+          }
+
+          .bible-study-quote {
+            max-width: 960px;
+            margin: 2rem auto;
+          }
+
+          .bible-study-quote img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+          }
+
+          .curriculum-status {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin: 1rem 0 0;
           }
 
           @media (min-width: 992px) {

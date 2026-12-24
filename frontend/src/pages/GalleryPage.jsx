@@ -21,7 +21,7 @@ export default function GalleryPage() {
               <div className="card-header">
                 <h3>Join Our Telegram Channels</h3>
               </div>
-              <p className="telegram-description">Stay connected with the Arat Kilo Gibi Gubae community! Get updates on quiz schedules, results, announcements, and participate in discussions.</p>
+              <p className="telegram-description">Stay connected with the Arat Kilo Gibi Gubae community for event updates, announcements, and discussions.</p>
               <div className="telegram-buttons">
                 <a href="https://t.me/gubaeze4k" target="_blank" rel="noopener noreferrer" className="telegram-btn">
                   <i>🔔</i> Main Channel
