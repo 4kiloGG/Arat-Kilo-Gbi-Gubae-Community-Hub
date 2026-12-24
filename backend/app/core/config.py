@@ -1,0 +1,34 @@
+"""Environment-backed settings."""
+
+from dataclasses import dataclass
+from datetime import date
+import os
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str
+    cors_origins: tuple[str, ...]
+    curriculum_anchor_date: date
+    old_curriculum_anchor_passage: str
+    new_curriculum_anchor_passage: str
+
+
+def get_settings() -> Settings:
+    origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+    return Settings(
+        database_url=os.getenv(
+            "DATABASE_URL",
+            "postgresql+psycopg://gg_app:change-me@localhost:5432/gibi_gubae",
+        ),
+        cors_origins=tuple(origin.strip() for origin in origins.split(",") if origin.strip()),
+        curriculum_anchor_date=date.fromisoformat(
+            os.getenv("CURRICULUM_ANCHOR_DATE", "2026-12-24")
+        ),
+        old_curriculum_anchor_passage=os.getenv(
+            "OLD_TESTAMENT_ANCHOR_PASSAGE", "ኦሪት ዘኍልቍ 1"
+        ),
+        new_curriculum_anchor_passage=os.getenv(
+            "NEW_TESTAMENT_ANCHOR_PASSAGE", "ሉቃስ 1"
+        ),
+    )

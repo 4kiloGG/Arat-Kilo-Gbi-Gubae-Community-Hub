@@ -2,9 +2,9 @@
 
 ## Current baseline
 
-This is a frontend-first repository. The React application under `frontend/` is the only runnable application. There is no API server, migration runner, authentication service, or production database in this checkout.
+This repository contains a React application under `frontend/` and a FastAPI service under `backend/`. The backend currently implements the health check and public Bible study reading-plan reads. Authentication and the rest of the API contract are not implemented.
 
-The files under `database/` and `docs/openapi.yaml` are design artifacts. They describe the proposed PostgreSQL model and HTTP interface; they are not proof that those features work. The SQLite file, old Python scripts, and old backend were removed during cleanup.
+The SQL file under `database/` is a PostgreSQL design draft. `docs/openapi.yaml` describes implemented and planned HTTP operations; implementation status is summarized in this guide.
 
 ## Sources of truth
 
@@ -12,7 +12,8 @@ The files under `database/` and `docs/openapi.yaml` are design artifacts. They d
 | --- | --- | --- |
 | Product scope and role requests | [`Requirements document.md`](Requirements%20document.md) | Keep the original requests intact; track decisions and confirmed interpretations here. |
 | HTTP paths, fields, status codes, and auth | [`openapi.yaml`](openapi.yaml) | Update the contract before or with any frontend/server change. |
-| Bible reading plan draft | [`bible-study-reading-plan-draft.txt`](bible-study-reading-plan-draft.txt) | Planning input only; it contains placeholder links and is not published by the API. |
+| API service and tests | `../backend/` | FastAPI application, SQLAlchemy persistence, Alembic migrations, and unit/API tests. |
+| Bible reading schedules | [`bible_study/`](bible_study/) | Old and New Testament CSV source data; load with the backend curriculum importer. Schedule dates are derived from `CURRICULUM_ANCHOR_DATE`. |
 | Relational model | [`../database/gibi_gubae_schema.sql`](../database/gibi_gubae_schema.sql) | PostgreSQL draft. Schema changes require a matching API/data migration plan. |
 | Visual direction | `frontend/ui design/` | Use these files as design references; implementation belongs in `frontend/src/`. |
 | Frontend tooling | `frontend/package.json` and `frontend/vite.config.js` | Do not add a second frontend toolchain at the repository root. |
@@ -21,7 +22,7 @@ The files under `database/` and `docs/openapi.yaml` are design artifacts. They d
 
 - `frontend/src/` contains page, layout, and API client code.
 - The browser calls `/api/v1` on the same origin. Local Vite development forwards `/api` to `http://localhost:8000`.
-- The backend is a future workstream. It must implement the contract in `docs/openapi.yaml`, own validation and authorization, and connect to PostgreSQL using migrations.
+- The FastAPI backend implements public routes under `/api/v1`, owns validation, and connects to PostgreSQL using Alembic migrations. Implemented routes must remain aligned with `docs/openapi.yaml`.
 - No credentials, tokens, private contact details, or member data belong in frontend source or public assets.
 - Public content is readable without authentication. Member, staff, and administrative operations require bearer authentication and role checks as specified by the contract.
 
@@ -58,14 +59,14 @@ Content management, attendance recording, case reports, audit access, media uplo
 6. **Media storage:** select storage, upload limits, allowed media types, and retention before implementing media upload endpoints.
 7. **Calendar:** confirm which Ethiopian-calendar calculations must be authoritative on the server and how recurring events in Ethiopian months are represented.
 8. **Phase 1 content ownership:** identify editors and approval rules for posts, resources, events, hymns, gallery albums, and division descriptions.
-9. **Bible study schedule:** confirm the reading plan dates and replace every placeholder link before publishing or connecting it to member progress.
+9. **Bible study schedule:** the supplied CSV files have no calendar dates or reading links. The service anchors `OLD_TESTAMENT_ANCHOR_PASSAGE` and `NEW_TESTAMENT_ANCHOR_PASSAGE` to `CURRICULUM_ANCHOR_DATE` and assigns adjacent dates by schedule order. Change those three settings when current readings move to a new anchor.
 
 ## Baseline gaps
 
 - Add the missing Phase 1 routes/pages for About, Divisions, Events, Volunteering, and Songs/Hymns.
-- Implement backend service and database migrations from the contract and schema draft.
+- Implement the remaining backend routes from the contract and schema draft.
 - Replace the prototype admin screen with managed authentication and role-checked staff tools.
-- Add frontend tests, API contract validation, backend tests, and a development seed-data path as their owning workstreams are selected. GitHub Actions currently runs frontend lint and build checks only.
+- Extend backend API contract and unit coverage as additional routes are implemented. The reviewed Bible study data loader is in `backend/app/bible_study/`; GitHub Actions runs frontend lint/build and backend tests.
 - Set up a deployed API origin and production secrets before enabling API-backed interactions in production.
 
 ## Local API proxy

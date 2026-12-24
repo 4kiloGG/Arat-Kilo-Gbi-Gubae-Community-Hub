@@ -285,20 +285,27 @@ CREATE TABLE reading_plans (
   id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   testament text NOT NULL CHECK (testament IN ('old','new')),
   title     text NOT NULL,
-  year_ec   int NOT NULL,
+  year_ec   int,
   is_active boolean NOT NULL DEFAULT true
 );
 CREATE UNIQUE INDEX one_active_plan ON reading_plans (testament) WHERE is_active;
 CREATE TABLE reading_items (
   id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   plan_id      bigint NOT NULL REFERENCES reading_plans ON DELETE CASCADE,
-  day_no       int NOT NULL CHECK (day_no > 0),
+  schedule_no  int NOT NULL CHECK (schedule_no > 0),
+  week_no      int NOT NULL CHECK (week_no > 0),
+  day_no       int CHECK (day_no > 0),  -- NULL for a rest / catch-up day
+  weekday      text NOT NULL,
   reading_date date,
   passage      text NOT NULL,
+  verse_count  int CHECK (verse_count >= 0),
+  is_rest_day  boolean NOT NULL DEFAULT false,
   topic        text,
-  telegram_url text CHECK (telegram_url ~ '^https://t\.me/'),
-  UNIQUE (plan_id, day_no)
+  link_url text CHECK (link_url IS NULL OR link_url ~ '^https://'),
+  UNIQUE (plan_id, schedule_no)
 );
+CREATE UNIQUE INDEX reading_items_plan_day_unique
+  ON reading_items (plan_id, day_no) WHERE day_no IS NOT NULL;
 CREATE TABLE reading_progress (
   item_id bigint NOT NULL REFERENCES reading_items ON DELETE CASCADE,
   user_id bigint NOT NULL REFERENCES users ON DELETE CASCADE,

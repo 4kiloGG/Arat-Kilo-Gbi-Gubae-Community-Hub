@@ -1,6 +1,6 @@
 # Arat Kilo Gibi Gubae website
 
-The active application is a React single-page app built with Vite. The repository also contains the agreed product requirements, a PostgreSQL schema draft, and a contract-first API specification. The backend described by the API contract has not been implemented yet.
+The repository contains a React single-page app built with Vite and a FastAPI backend. The backend currently implements health and public Bible study reading-plan reads. The Bible Study page shows the current Numbers 1 and Luke 1 readings, complete schedules, and Excel/PDF export actions. The repository also contains product requirements, a PostgreSQL schema design, and the OpenAPI contract.
 
 ## Start the frontend
 
@@ -19,22 +19,23 @@ The Vite server prints the local URL. Build and lint commands are `npm run build
 | Path | Purpose | Status |
 | --- | --- | --- |
 | `frontend/` | React + Vite application | Active |
+| `backend/` | FastAPI + SQLAlchemy service, Alembic migrations, and tests | Active; health and Bible study reads |
 | `database/gibi_gubae_schema.sql` | PostgreSQL data model proposal | Design draft; not applied |
 | `docs/Requirements document.md` | Collected product requirements | Source input; unresolved items are listed in the architecture guide |
-| `docs/openapi.yaml` | HTTP API contract | Design contract; no server implementation yet |
-| `docs/bible-study-reading-plan-draft.txt` | Proposed Bible study reading plan | Draft input with placeholder links |
+| `docs/openapi.yaml` | HTTP API contract | Implemented and planned routes |
+| `docs/bible_study/` | Old and New Testament reading schedules | CSV source data loaded by `backend/app/bible_study/load_curricula.py` |
 | `docs/architecture.md` | Project boundaries, conventions, and decisions | Maintainer guide |
 | `frontend/ui design/` | Approved visual references and editable design | Design input |
 
 ## API status
 
-The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). API routes currently have no server implementation. The Vite proxy can forward `/api` to a local service at `http://localhost:8000`; public requests will fail until that service is built. Do not add endpoints without updating the OpenAPI contract first.
+The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). Start the backend using [`backend/README.md`](backend/README.md). The Vite proxy forwards `/api` to `http://localhost:8000`. Do not add endpoints without updating the OpenAPI contract.
 
 ## Task workflow
 
 1. Read [`docs/architecture.md`](docs/architecture.md) and the relevant section of the requirements.
 2. Treat the OpenAPI file as the source of truth for request and response shapes.
-3. Keep changes in the owning area (`frontend/`, `database/`, or API implementation when added).
+3. Keep changes in the owning area (`frontend/`, `database/`, or `backend/`).
 4. Add or update tests with implementation tasks and run the checks listed in the frontend package scripts.
 
 ## Deployment
