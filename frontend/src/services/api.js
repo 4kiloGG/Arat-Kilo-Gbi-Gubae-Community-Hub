@@ -74,6 +74,14 @@ export async function getAcademicResources() {
   return listItems(await apiFetch('/resources?category=academic'));
 }
 
+export async function getReadingPlans() {
+  return listItems(await apiFetch('/reading-plans'));
+}
+
+export async function getReadingPlanItems(planId) {
+  return listItems(await apiFetch(`/reading-plans/${encodeURIComponent(planId)}/items`));
+}
+
 export function healthCheck() {
   return apiFetch('/health');
 }
