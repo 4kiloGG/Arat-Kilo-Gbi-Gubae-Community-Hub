@@ -21,10 +21,13 @@ def get_bible_study_service(session: Session = Depends(get_session)) -> BibleStu
     settings = get_settings()
     return BibleStudyService(
         BibleStudyRepository(session),
-        anchor_date=settings.curriculum_anchor_date,
         anchor_passages={
             "old": settings.old_curriculum_anchor_passage,
             "new": settings.new_curriculum_anchor_passage,
+        },
+        anchor_dates={
+            "old": settings.curriculum_anchor_date,
+            "new": settings.new_testament_anchor_date,
         },
     )
 

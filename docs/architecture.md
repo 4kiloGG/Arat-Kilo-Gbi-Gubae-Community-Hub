@@ -59,7 +59,7 @@ Content management, attendance recording, case reports, audit access, media uplo
 6. **Media storage:** select storage, upload limits, allowed media types, and retention before implementing media upload endpoints.
 7. **Calendar:** confirm which Ethiopian-calendar calculations must be authoritative on the server and how recurring events in Ethiopian months are represented.
 8. **Phase 1 content ownership:** identify editors and approval rules for posts, resources, events, hymns, gallery albums, and division descriptions.
-9. **Bible study schedule:** the supplied CSV files have no calendar dates or reading links. The service anchors `OLD_TESTAMENT_ANCHOR_PASSAGE` and `NEW_TESTAMENT_ANCHOR_PASSAGE` to `CURRICULUM_ANCHOR_DATE` and assigns adjacent dates by schedule order. Change those three settings when current readings move to a new anchor.
+9. **Bible study schedule:** the CSV files define reading order and the JSON sidecars provide passage links; dates are derived from separate Old and New Testament anchor dates and passages. Configure `CURRICULUM_ANCHOR_DATE` with `OLD_TESTAMENT_ANCHOR_PASSAGE`, and `NEW_TESTAMENT_ANCHOR_DATE` with `NEW_TESTAMENT_ANCHOR_PASSAGE`. These files seed the database; the API serves reading data from PostgreSQL.
 
 ## Baseline gaps
 

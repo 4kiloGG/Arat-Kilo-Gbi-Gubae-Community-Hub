@@ -1,6 +1,6 @@
 # Arat Kilo Gibi Gubae website
 
-The repository contains a React single-page app built with Vite and a FastAPI backend. The backend currently implements health and public Bible study reading-plan reads. The Bible Study page shows the current Numbers 1 and Luke 1 readings, complete schedules, and Excel/PDF export actions. The repository also contains product requirements, a PostgreSQL schema design, and the OpenAPI contract.
+The repository contains a React single-page app built with Vite and a FastAPI backend. The backend currently implements health and public Bible study reading-plan reads. The Bible Study page shows the current readings, complete schedules, and Excel/PDF export actions. The repository also contains product requirements, a PostgreSQL schema design, and the OpenAPI contract.
 
 ## Start the frontend
 
@@ -29,7 +29,7 @@ The Vite server prints the local URL. Build and lint commands are `npm run build
 
 ## API status
 
-The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). Start the backend using [`backend/README.md`](backend/README.md). The Vite proxy forwards `/api` to `http://localhost:8000`. Do not add endpoints without updating the OpenAPI contract.
+The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). Start the backend using [`backend/README.md`](backend/README.md). The Vite proxy forwards `/api` to `http://localhost:8000`. The API is implemented locally; production needs a separately deployed API service with its database connection configured. Do not add endpoints without updating the OpenAPI contract.
 
 ## Task workflow
 
@@ -40,6 +40,6 @@ The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.y
 
 ## Deployment
 
-Vercel builds the frontend from `frontend/`. The API needs a separately implemented and deployed service before API-backed pages can work in production. See [`vercel.json`](vercel.json) and the deployment notes in the architecture guide.
+Vercel builds the frontend from `frontend/`. The API needs a separately deployed service before API-backed pages can work in production. See [`vercel.json`](vercel.json) and the deployment notes in the architecture guide.
 
 GitHub Actions runs the frontend lint and production build on pushes and pull requests targeting `main`, `dev`, or `fullstack`.

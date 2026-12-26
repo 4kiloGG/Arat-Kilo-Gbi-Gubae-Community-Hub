@@ -43,10 +43,12 @@ class BibleStudyService:
         repository: BibleStudyRepository,
         anchor_date: date | None = None,
         anchor_passages: dict[str, str] | None = None,
+        anchor_dates: dict[str, date] | None = None,
     ):
         self.repository = repository
         self.anchor_date = anchor_date
         self.anchor_passages = anchor_passages or ANCHOR_PASSAGES
+        self.anchor_dates = anchor_dates or {}
 
     def list_active_plans(self) -> list[ReadingPlanData]:
         return [
@@ -60,12 +62,13 @@ class BibleStudyService:
             raise ReadingPlanNotFound
         items = self.repository.list_items(plan_id)
         anchor_passage = self.anchor_passages.get(plan.testament)
+        anchor_date = self.anchor_dates.get(plan.testament, self.anchor_date)
         anchor_item = next((item for item in items if item.passage == anchor_passage), None)
         result = []
         for item in items:
             reading_date = item.reading_date
-            if anchor_item is not None and self.anchor_date is not None and reading_date is None:
-                reading_date = self.anchor_date + timedelta(
+            if anchor_item is not None and anchor_date is not None and reading_date is None:
+                reading_date = anchor_date + timedelta(
                     days=item.schedule_no - anchor_item.schedule_no
                 )
             weekday = (

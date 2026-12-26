@@ -39,7 +39,7 @@ python -m app.bible_study.load_curricula --check
 python -m app.bible_study.load_curricula
 ```
 
-The importer is repeatable and refuses to replace different readings already stored for a testament. New Testament rest/catch-up days remain in schedule order with no reading day number. The Old Testament export has inconsistent day labels, so its reading-day numbers are assigned sequentially from source order while rest rows keep no reading-day number. `CURRICULUM_ANCHOR_DATE` (default `2026-12-24`) anchors `OLD_TESTAMENT_ANCHOR_PASSAGE` (Numbers 1) and `NEW_TESTAMENT_ANCHOR_PASSAGE` (Luke 1); the API derives earlier and later dates from each item’s schedule position. Update those three environment values as the group moves through the curriculum.
+The importer is repeatable and refuses to replace different readings already stored for a testament. New Testament rest/catch-up days remain in schedule order with no reading day number. The Old Testament export has inconsistent day labels, so its reading-day numbers are assigned sequentially from source order while rest rows keep no reading-day number. `CURRICULUM_ANCHOR_DATE` (default `2026-12-24`) anchors `OLD_TESTAMENT_ANCHOR_PASSAGE` (Numbers 1); `NEW_TESTAMENT_ANCHOR_DATE` (default `2026-12-25`) anchors `NEW_TESTAMENT_ANCHOR_PASSAGE` (Luke 1). The API derives earlier and later dates from each item’s schedule position. Update the anchor dates and passages as the group moves through each curriculum.
 
 ## Implemented API
 
@@ -47,7 +47,7 @@ The importer is repeatable and refuses to replace different readings already sto
 - `GET /api/v1/reading-plans`
 - `GET /api/v1/reading-plans/{planId}/items`
 
-Only active plans are listed. Requesting items for a missing or inactive plan returns 404. Reading progress remains unavailable until member authentication is implemented. Plans and items are database-backed; no unapproved curriculum data is seeded. The existing reading-plan draft has placeholder URLs and is not imported.
+Only active plans are listed. Requesting items for a missing or inactive plan returns 404. Reading progress remains unavailable until member authentication is implemented. Plans and items are served from PostgreSQL. The CSV schedules and JSON link maps under `docs/bible_study/` are import inputs; run `python -m app.bible_study.load_curricula` with `DATABASE_URL` pointing to the target database after applying migrations. The API does not read these files at request time.
 
 ## Tests
 

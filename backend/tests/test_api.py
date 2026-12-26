@@ -85,8 +85,12 @@ def test_imported_curricula_are_available_through_public_endpoints(session_facto
     assert schedule[5]["isRestDay"] is True
     assert schedule[5]["dayNumber"] is None
     luke_one = next(item for item in schedule if item["passage"] == "ሉቃስ 1")
-    assert luke_one["date"] == "2026-12-24"
+    assert luke_one["date"] == "2026-12-25"
     assert luke_one["linkUrl"] == "https://www.bible.com/bible/3867/LUK.1"
+    luke_two = next(item for item in schedule if item["linkUrl"] == "https://www.bible.com/bible/3867/LUK.2")
+    assert luke_two["date"] == "2026-12-26"
+    catch_up_day = next(item for item in schedule if item["isRestDay"] and item["scheduleNumber"] > luke_two["scheduleNumber"])
+    assert catch_up_day["date"] == "2026-12-27"
 
     old_testament = next(plan for plan in plans if plan["testament"] == "old")
     old_schedule = client.get(f"/api/v1/reading-plans/{old_testament['id']}/items").json()["items"]

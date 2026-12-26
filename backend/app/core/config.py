@@ -10,6 +10,7 @@ class Settings:
     database_url: str
     cors_origins: tuple[str, ...]
     curriculum_anchor_date: date
+    new_testament_anchor_date: date
     old_curriculum_anchor_passage: str
     new_curriculum_anchor_passage: str
 
@@ -24,6 +25,9 @@ def get_settings() -> Settings:
         cors_origins=tuple(origin.strip() for origin in origins.split(",") if origin.strip()),
         curriculum_anchor_date=date.fromisoformat(
             os.getenv("CURRICULUM_ANCHOR_DATE", "2026-12-24")
+        ),
+        new_testament_anchor_date=date.fromisoformat(
+            os.getenv("NEW_TESTAMENT_ANCHOR_DATE", "2026-12-25")
         ),
         old_curriculum_anchor_passage=os.getenv(
             "OLD_TESTAMENT_ANCHOR_PASSAGE", "ኦሪት ዘኍልቍ 1"
