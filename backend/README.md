@@ -15,9 +15,18 @@ pip install -r requirements.txt
 
 Set `DATABASE_URL` and `CORS_ORIGINS` from the root `../.env.example` (in an untracked root `../.env`, the shell, or your deployment environment). For PostgreSQL, migrations create the `gg` schema and application tables.
 
+Start the API server using the root `../.env`:
+
 ```sh
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000 --env-file ../.env
+python -m uvicorn app.main:app --reload --port 8000 --env-file ../.env
+```
+
+To run Alembic migrations or the curriculum importer against Supabase/PostgreSQL from PowerShell, set `$env:DATABASE_URL` in your shell first (neither command loads `../.env` automatically):
+
+```powershell
+$env:DATABASE_URL = "<your-supabase-session-pooler-url>"
+python -m alembic upgrade head
+python -m app.bible_study.load_curricula
 ```
 
 For a local preview without PostgreSQL, point `DATABASE_URL` to SQLite and bootstrap the schema plus curricula in one command:

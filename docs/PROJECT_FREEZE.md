@@ -24,8 +24,8 @@ This document separates what is **settled and frozen** (technical architecture, 
 
 ### Migrated in Alembic (Unblocked)
 
-- **`0001_bible_study`:** `gg.reading_plans`, `gg.reading_items` (implemented and served via `/api/v1/reading-plans` and `/api/v1/reading-plans/{planId}/items`).
-- **`0002_phase1_public`:** `gg.users` (identity anchor), `gg.divisions`, `gg.media_assets`, `gg.posts`, `gg.events`, `gg.event_occurrences`, `gg.resources`, `gg.resource_chapters`, `gg.hymns`, `gg.hymn_media`, `gg.albums`, `gg.album_photos`, `gg.volunteer_opportunities`, `gg.service_requests`, `gg.fundraising_projects`, `gg.content_blocks`, `gg.history_milestones`, `gg.leadership_teams`, `gg.social_links`.
+- **`0001_bible_study`:** `gg.reading_plans`, `gg.reading_items` (applied on Supabase and served via `/api/v1/reading-plans` and `/api/v1/reading-plans/{planId}/items`).
+- **`0002_phase1_public` ([`0002_phase1_public_tables.py`](../backend/migrations/versions/0002_phase1_public_tables.py)):** `gg.users` (identity anchor), `gg.divisions`, `gg.media_assets`, `gg.posts`, `gg.events`, `gg.event_occurrences`, `gg.resources`, `gg.resource_chapters`, `gg.hymns`, `gg.hymn_media`, `gg.albums`, `gg.album_photos`, `gg.volunteer_opportunities`, `gg.service_requests`, `gg.fundraising_projects`, `gg.content_blocks`, `gg.history_milestones`, `gg.leadership_teams`, `gg.social_links` (applied on Supabase; endpoints remain to be built in Phase 1).
 
 ### Frozen Tables & Features (Do Not Implement Until Signed Off)
 
@@ -51,8 +51,8 @@ No migrations, endpoints, or UI workflows for the items below may be built until
    - Confirm audio/video hosting strategy for `መዝሙር` (Supabase Storage buckets vs. external links such as YouTube/Telegram), maximum file sizes, allowed MIME types, and retention rules before implementing upload endpoints or `media_team` uploads.
 4. **Authoritative Ethiopian Calendar rules:**
    - Confirm which Ethiopian-calendar conversions and recurring monthly/annual feast or Tsiwa rules must run authoritatively on the server vs. staying client-side in `BahreHasabPage.jsx`.
-5. **Phase 1 deployment & secrets provisioning:**
-   - Provision the shared Supabase PostgreSQL project, configure `DATABASE_URL` and `CORS_ORIGINS` on the deployed FastAPI host, and run `alembic upgrade head` + `python -m app.bible_study.load_curricula`.
+5. **Production FastAPI hosting & CORS configuration:**
+   - The shared Supabase PostgreSQL database (`gg` schema) is provisioned, migrated (`0001_bible_study` and `0002_phase1_public`), and seeded with both Bible study curricula. Before public launch, deploy the FastAPI backend host with `DATABASE_URL` (Session pooler) and production `CORS_ORIGINS`, keep `gg` excluded from Supabase Data API exposed schemas, and rotate the initial DB password.
 
 ### B. Phase 2 Member, Privacy & RBAC Decisions
 
