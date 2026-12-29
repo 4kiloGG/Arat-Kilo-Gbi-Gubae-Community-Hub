@@ -28,3 +28,11 @@ def test_settings_have_safe_local_development_defaults(monkeypatch):
     assert settings.cors_origins == ("http://localhost:5173",)
     assert settings.curriculum_anchor_date == date(2026, 12, 24)
     assert settings.new_testament_anchor_date == date(2026, 12, 25)
+
+
+def test_settings_normalize_supabase_postgres_schemes(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://postgres:secret@db.example.supabase.co:5432/postgres?sslmode=require")
+    assert get_settings().database_url == "postgresql+psycopg://postgres:secret@db.example.supabase.co:5432/postgres?sslmode=require"
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://postgres:secret@db.example.supabase.co:5432/postgres")
+    assert get_settings().database_url == "postgresql+psycopg://postgres:secret@db.example.supabase.co:5432/postgres"

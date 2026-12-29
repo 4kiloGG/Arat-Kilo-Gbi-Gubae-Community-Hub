@@ -20,12 +20,13 @@ The Vite server prints the local URL. Build and lint commands are `npm run build
 | --- | --- | --- |
 | `frontend/` | React + Vite application | Active |
 | `backend/` | FastAPI + SQLAlchemy service, Alembic migrations, and tests | Active; health and Bible study reads |
-| `database/gibi_gubae_schema.sql` | PostgreSQL data model proposal | Design draft; not applied |
+| `database/gibi_gubae_schema.sql` | PostgreSQL (`gg` schema) data model reference | Phase 1 tables migrated in `backend/migrations/`; Phase 2/3 frozen |
+| `docs/decisions/` & `docs/PROJECT_FREEZE.md` | Settled stack/DB decisions & business freeze | Active governance reference |
 | `docs/Requirements document.md` | Collected product requirements | Source input; unresolved items are listed in the architecture guide |
 | `docs/openapi.yaml` | HTTP API contract | Implemented and planned routes |
 | `docs/bible_study/` | Old and New Testament reading schedules | CSV source data loaded by `backend/app/bible_study/load_curricula.py` |
 | `docs/architecture.md` | Project boundaries, conventions, and decisions | Maintainer guide |
-| `frontend/ui design/` | Approved visual references and editable design | Design input |
+| `frontend/ui design/editable_html/` | Editable HTML visual prototype | Single approved design input (PNGs removed) |
 
 ## API status
 

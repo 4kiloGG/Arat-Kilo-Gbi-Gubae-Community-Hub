@@ -5,7 +5,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.bible_study.models import Base
+from app.bible_study import models as _bible_models  # noqa: F401
+from app.db import public_models as _public_models  # noqa: F401
+from app.db.base import Base
 
 
 @pytest.fixture

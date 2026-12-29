@@ -3,8 +3,10 @@
 from pathlib import Path
 
 from app.bible_study.curriculum_import import load_curricula
-from app.bible_study.models import Base
+from app.bible_study import models as _bible_models  # noqa: F401
 from app.core.config import get_settings
+from app.db import public_models as _public_models  # noqa: F401
+from app.db.base import Base
 from app.db.session import SessionFactory
 
 

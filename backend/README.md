@@ -13,11 +13,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Set `DATABASE_URL` and `CORS_ORIGINS` from `.env.example` in the shell or deployment environment. For PostgreSQL, the database must exist; migrations create the `gg` schema and Bible study tables.
+Set `DATABASE_URL` and `CORS_ORIGINS` from the root `../.env.example` (in an untracked root `../.env`, the shell, or your deployment environment). For PostgreSQL, migrations create the `gg` schema and application tables.
 
 ```sh
 alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8000 --env-file ../.env
 ```
 
 For a local preview without PostgreSQL, point `DATABASE_URL` to SQLite and bootstrap the schema plus curricula in one command:

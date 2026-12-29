@@ -3,11 +3,9 @@
 from datetime import date
 
 from sqlalchemy import BigInteger, Boolean, Date, ForeignKey, Integer, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-
-class Base(DeclarativeBase):
-    pass
+from app.db.base import Base
 
 
 class ReadingPlan(Base):

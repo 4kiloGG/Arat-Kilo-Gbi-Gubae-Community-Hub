@@ -2,9 +2,9 @@
 
 ## Current baseline
 
-This repository contains a React application under `frontend/` and a FastAPI service under `backend/`. The backend currently implements the health check and public Bible study reading-plan reads. Authentication and the rest of the API contract are not implemented.
+This repository contains a React application under `frontend/` and a FastAPI service under `backend/`. The backend connects to **Supabase Managed PostgreSQL** (`gg` schema) via SQLAlchemy and Alembic migrations, and currently implements the health check and public Bible study reading-plan reads. Phase 1 public tables are defined in Alembic migrations (`0001_bible_study` and `0002_phase1_public_tables`); Phase 2 member services, authentication, and remaining routes remain frozen or planned as documented in [`PROJECT_FREEZE.md`](PROJECT_FREEZE.md).
 
-The SQL file under `database/` is a PostgreSQL design draft. `docs/openapi.yaml` describes implemented and planned HTTP operations; implementation status is summarized in this guide.
+The SQL file under `database/` is the full PostgreSQL design reference (`gg` schema). `docs/openapi.yaml` describes implemented and planned HTTP operations; implementation status is summarized in this guide and [`PROJECT_FREEZE.md`](PROJECT_FREEZE.md).
 
 ## Sources of truth
 
@@ -14,15 +14,16 @@ The SQL file under `database/` is a PostgreSQL design draft. `docs/openapi.yaml`
 | HTTP paths, fields, status codes, and auth | [`openapi.yaml`](openapi.yaml) | Update the contract before or with any frontend/server change. |
 | API service and tests | `../backend/` | FastAPI application, SQLAlchemy persistence, Alembic migrations, and unit/API tests. |
 | Bible reading schedules | [`bible_study/`](bible_study/) | Old and New Testament CSV source data; load with the backend curriculum importer. Schedule dates are derived from `CURRICULUM_ANCHOR_DATE`. |
-| Relational model | [`../database/gibi_gubae_schema.sql`](../database/gibi_gubae_schema.sql) | PostgreSQL draft. Schema changes require a matching API/data migration plan. |
-| Visual direction | `frontend/ui design/` | Use these files as design references; implementation belongs in `frontend/src/`. |
+| Relational model | [`../database/gibi_gubae_schema.sql`](../database/gibi_gubae_schema.sql) | Full PostgreSQL (`gg` schema) reference; deployed via Alembic in `backend/migrations/` against Supabase PostgreSQL. |
+| Visual direction | [`../frontend/ui design/editable_html/፬ኪሎ ግቢ ጉባኤ — Website UI.html`](../frontend/ui%20design/editable_html/%E1%8D%A4%E1%8A%AA%E1%88%8E%20%E1%8C%8D%E1%89%A2%20%E1%8C%89%E1%89%A3%E1%8A%A4%20%E2%80%94%20Website%20UI.html) | Single visual reference (PNG mockups removed); implementation belongs in `frontend/src/`. |
+| Architecture decisions & freeze | [`decisions/`](decisions/) and [`PROJECT_FREEZE.md`](PROJECT_FREEZE.md) | Frozen technical baseline vs. items blocked on business/ክፍል decisions. |
 | Frontend tooling | `frontend/package.json` and `frontend/vite.config.js` | Do not add a second frontend toolchain at the repository root. |
 
 ## Runtime boundaries
 
 - `frontend/src/` contains page, layout, and API client code.
 - The browser calls `/api/v1` on the same origin. Local Vite development forwards `/api` to `http://localhost:8000`.
-- The FastAPI backend implements public routes under `/api/v1`, owns validation, and connects to PostgreSQL using Alembic migrations. Implemented routes must remain aligned with `docs/openapi.yaml`.
+- The FastAPI backend implements routes under `/api/v1`, owns validation, and connects server-side to Supabase PostgreSQL (`gg` schema) using Alembic migrations. Implemented routes must remain aligned with `docs/openapi.yaml`.
 - No credentials, tokens, private contact details, or member data belong in frontend source or public assets.
 - Public content is readable without authentication. Member, staff, and administrative operations require bearer authentication and role checks as specified by the contract.
 
@@ -73,4 +74,4 @@ Content management, attendance recording, case reports, audit access, media uplo
 
 The Vite proxy target is configured by `VITE_API_PROXY_TARGET` and defaults to `http://localhost:8000`. It forwards `/api`. Public images currently live under `frontend/public/`; future uploaded media should be returned as URLs by the API rather than rely on filesystem layout.
 
-Copy `frontend/.env.example` to `frontend/.env.local` only when you need a non-default local API target. Never commit `.env.local`.
+Create `frontend/.env.local` (see the root `.env.example`) only when you need a non-default local API target. Never commit `.env` or `.env.local`.

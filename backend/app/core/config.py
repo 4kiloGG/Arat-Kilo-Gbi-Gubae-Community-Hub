@@ -15,13 +15,23 @@ class Settings:
     new_curriculum_anchor_passage: str
 
 
+def normalize_database_url(raw_url: str) -> str:
+    """Ensure PostgreSQL URLs select the installed psycopg v3 driver."""
+    if raw_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + raw_url[len("postgres://") :]
+    if raw_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + raw_url[len("postgresql://") :]
+    return raw_url
+
+
 def get_settings() -> Settings:
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+    raw_database_url = os.getenv(
+        "DATABASE_URL",
+        "postgresql+psycopg://gg_app:change-me@localhost:5432/gibi_gubae",
+    )
     return Settings(
-        database_url=os.getenv(
-            "DATABASE_URL",
-            "postgresql+psycopg://gg_app:change-me@localhost:5432/gibi_gubae",
-        ),
+        database_url=normalize_database_url(raw_database_url),
         cors_origins=tuple(origin.strip() for origin in origins.split(",") if origin.strip()),
         curriculum_anchor_date=date.fromisoformat(
             os.getenv("CURRICULUM_ANCHOR_DATE", "2026-12-24")

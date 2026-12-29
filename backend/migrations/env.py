@@ -1,18 +1,19 @@
 """Alembic environment for backend schema migrations."""
 
 from logging.config import fileConfig
-import os
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.bible_study.models import Base
+from app.db.base import Base
+from app.bible_study import models as _bible_study_models  # noqa: F401
+from app.db import public_models as _public_models  # noqa: F401
 from app.core.config import get_settings
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", get_settings().database_url))
+config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
