@@ -28,6 +28,35 @@ The Vite server prints the local URL. Build and lint commands are `npm run build
 | `docs/architecture.md` | Project boundaries, conventions, and decisions | Maintainer guide |
 | `frontend/ui design/editable_html/` | Editable HTML visual prototype | Single approved design input (PNGs removed) |
 
+## Frontend routes
+
+Public routes (accessible without authentication):
+
+| Path | Page | Status |
+| --- | --- | --- |
+| `/` | Home (`ዋና ገጽ`) | Existing |
+| `/about` | About Us (`ስለ እኛ`) | Placeholder |
+| `/divisions` | Divisions (`ክፍላት`) | Placeholder |
+| `/resources` | Resources (`ግብአቶች`) | Existing |
+| `/events` | Events (`መርሐ ግብራት`) | Placeholder |
+| `/gallery` | Gallery (`ፎቶዎች`) | Existing |
+| `/bahre-hasab` | Ethiopian Orthodox Calendar (`ባህረ ሐሳብ`) | Existing (shared `ethiopianDate.js` helper) |
+| `/volunteering` | Volunteering (`በጎ አድራጎት`) | Placeholder |
+| `/hymns` | Hymns (`መዝሙር`) | Placeholder |
+| `/bible-study` | Bible Study (`የመጽሐፍ ቅዱስ ጥናት`) | Existing |
+| `/contact` | Contact (`አግኙን`) | Existing |
+| `/login` | Mock Sign In (`ወደ መለያዎ ይግቡ`) | Shell mock session (no passwords/tokens) |
+
+Protected routes (behind `ProtectedRoute` using `AuthContext` mock session):
+
+| Path | Page | Allowed mock roles | Status |
+| --- | --- | --- | --- |
+| `/family` | Family Allocation (`ቤተሰብ ምደባ`) | `member`, `hawarya`, `media_team` | Placeholder |
+| `/dashboard/hawaryat` | Hawaryat Dashboard (`የሐዋርያት ዳሽቦርድ`) | `hawarya` | Placeholder |
+| `/dashboard/media` | Media Dashboard (`የሚዲያ ዳሽቦርድ`) | `media_team` | Placeholder |
+
+Unknown paths redirect to `/`.
+
 ## API status
 
 The frontend uses the `/api/v1` contract in [`docs/openapi.yaml`](docs/openapi.yaml). Start the backend using [`backend/README.md`](backend/README.md). The Vite proxy forwards `/api` to `http://localhost:8000`. The API is implemented locally; production needs a separately deployed API service with its database connection configured. Do not add endpoints without updating the OpenAPI contract.
