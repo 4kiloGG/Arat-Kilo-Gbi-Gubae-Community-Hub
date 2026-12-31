@@ -15,5 +15,11 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+      include: ['src/**/*.spec.{js,jsx}', 'src/App.test.jsx'],
+      exclude: ['**/node_modules/**', '**/dist/**', 'src/utils/*.test.js'],
+    },
   };
 });
