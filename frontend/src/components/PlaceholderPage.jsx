@@ -36,7 +36,7 @@ export default function PlaceholderPage({
 
         <div className="shell-placeholder-actions">
           <Link to="/" className="shell-btn-gold">
-            ← ወደ ዋና ገጽ (Back to Home)
+            ← Back to Home
           </Link>
         </div>
       </section>

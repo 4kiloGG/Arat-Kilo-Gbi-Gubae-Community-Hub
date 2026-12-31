@@ -9,13 +9,10 @@ import { useAuth } from '../../context/AuthContext';
  *   default allowed route (or `redirectTo` when explicitly supplied).
  */
 export default function ProtectedRoute({ allowedRoles, redirectTo, children }) {
-  const { isAuthenticated, role, signedOut, hasRole } = useAuth();
+  const { isAuthenticated, role, hasRole } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {
-    if (signedOut) {
-      return <Navigate to="/" replace />;
-    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

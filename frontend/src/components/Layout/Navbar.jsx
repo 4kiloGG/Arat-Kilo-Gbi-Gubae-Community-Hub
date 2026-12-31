@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useId, useRef, useState } from 'react';
+import { startTransition, useEffect, useId, useRef, useState } from 'react';
 import { DEFAULT_ROLE_ROUTES } from '../../context/authRoles';
 import { useAuth } from '../../context/AuthContext';
 
@@ -62,8 +62,10 @@ export default function Navbar() {
 
   const handleLogout = () => {
     setMenuOpen(false);
-    logout();
-    navigate('/', { replace: true });
+    startTransition(() => {
+      navigate('/login', { replace: true, state: null });
+      logout();
+    });
   };
 
   const protectedLink = isAuthenticated

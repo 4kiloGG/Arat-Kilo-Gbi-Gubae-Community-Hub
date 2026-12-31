@@ -6,8 +6,7 @@ export default function FamilyPage() {
 
   return (
     <PlaceholderPage
-      title="ቤተሰብ ምደባ"
-      subtitle="Family Allocation"
+      title="Family Allocation"
       badge="Protected · Mock Session"
       isProtected
       roleLabel={role}

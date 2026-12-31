@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 import Navbar from './components/Layout/Navbar';
@@ -25,14 +24,8 @@ import HawaryatDashboardPage from './pages/HawaryatDashboardPage';
 import MediaDashboardPage from './pages/MediaDashboardPage';
 
 export function AppShell() {
-  const { signedOut, clearSignedOut } = useAuth();
   const location = useLocation();
-
-  useEffect(() => {
-    if (signedOut && location.pathname === '/') {
-      clearSignedOut();
-    }
-  }, [signedOut, location.pathname, clearSignedOut]);
+  const hideFooter = location.pathname === '/login';
 
   return (
     <>
@@ -81,7 +74,7 @@ export function AppShell() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Footer />
+      {!hideFooter && <Footer />}
     </>
   );
 }

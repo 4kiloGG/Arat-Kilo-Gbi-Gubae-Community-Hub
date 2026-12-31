@@ -6,8 +6,7 @@ export default function MediaDashboardPage() {
 
   return (
     <PlaceholderPage
-      title="የሚዲያ ዳሽቦርድ"
-      subtitle="Media Dashboard"
+      title="Media Dashboard"
       badge="Protected · Media Team Role"
       isProtected
       roleLabel={role}

@@ -13,7 +13,6 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children, initialUser = null }) {
   const [user, setUser] = useState(initialUser);
-  const [signedOut, setSignedOut] = useState(false);
 
   const login = useCallback(({ displayName, role = 'member' } = {}) => {
     const normalizedRole = VALID_ROLE_IDS.has(role) ? role : null;
@@ -24,23 +23,17 @@ export function AuthProvider({ children, initialUser = null }) {
     const trimmedName = typeof displayName === 'string' ? displayName.trim() : '';
     const nextUser = {
       id: 'mock-session-user',
-      displayName: trimmedName || 'እንግዳ ተጠቃሚ',
+      displayName: trimmedName || 'Guest User',
       role: normalizedRole,
       isMock: true,
     };
 
-    setSignedOut(false);
     setUser(nextUser);
     return nextUser;
   }, []);
 
   const logout = useCallback(() => {
-    setSignedOut(true);
     setUser(null);
-  }, []);
-
-  const clearSignedOut = useCallback(() => {
-    setSignedOut(false);
   }, []);
 
   const hasRole = useCallback(
@@ -57,13 +50,11 @@ export function AuthProvider({ children, initialUser = null }) {
       user,
       role: user?.role ?? null,
       isAuthenticated: Boolean(user),
-      signedOut,
       login,
       logout,
-      clearSignedOut,
       hasRole,
     }),
-    [user, signedOut, login, logout, clearSignedOut, hasRole],
+    [user, login, logout, hasRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

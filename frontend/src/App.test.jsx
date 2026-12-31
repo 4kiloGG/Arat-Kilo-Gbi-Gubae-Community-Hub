@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { Link, MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppShell } from './App';
@@ -33,17 +33,17 @@ beforeEach(() => {
 describe('Application shell routing', () => {
   it.each([
     ['/', /Welcome to Arat Kilo Gibi Gubae/i],
-    ['/about', /ስለ እኛ/],
-    ['/divisions', /ክፍላት/],
+    ['/about', /About Us/i],
+    ['/divisions', /Divisions/i],
     ['/resources', /Resources/i],
-    ['/events', /መርሐ ግብራት/],
+    ['/events', /Events/i],
     ['/gallery', /Gallery/i],
     ['/bahre-hasab', /ባህረ ሐሳብ/],
-    ['/volunteering', /በጎ አድራጎት/],
-    ['/hymns', /መዝሙር/],
+    ['/volunteering', /Volunteering/i],
+    ['/hymns', /Hymns/i],
     ['/bible-study', /Bible Study/i],
     ['/contact', /Contact/i],
-    ['/login', /ወደ መለያዎ ይግቡ/],
+    ['/login', /Sign In to Your Account/i],
   ])('renders public route %s without authentication', async (path, headingPattern) => {
     renderAt(path);
 
@@ -65,7 +65,7 @@ describe('ProtectedRoute redirects and mock login', () => {
     (protectedPath) => {
       renderAt(protectedPath);
 
-      expect(screen.getByRole('heading', { name: /ወደ መለያዎ ይግቡ/ })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
       expect(screen.getByText(protectedPath)).toBeInTheDocument();
     },
   );
@@ -74,13 +74,13 @@ describe('ProtectedRoute redirects and mock login', () => {
     const user = userEvent.setup();
     renderAt('/dashboard/hawaryat');
 
-    expect(screen.getByRole('heading', { name: /ወደ መለያዎ ይግቡ/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/መጠሪያ ስም/), 'ዳዊት');
-    await user.selectOptions(screen.getByLabelText(/ሚና ይምረጡ/), 'hawarya');
-    await user.click(screen.getByRole('button', { name: /ግባ \(Continue with Mock Session\)/ }));
+    await user.type(screen.getByLabelText(/Display name/i), 'Dawit');
+    await user.selectOptions(screen.getByLabelText(/Select role/i), 'hawarya');
+    await user.click(screen.getByRole('button', { name: /Continue with Mock Session/i }));
 
-    expect(await screen.findByRole('heading', { name: /የሐዋርያት ዳሽቦርድ/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Hawaryat Dashboard/i })).toBeInTheDocument();
     expect(screen.getByText('hawarya')).toBeInTheDocument();
   });
 
@@ -89,32 +89,75 @@ describe('ProtectedRoute redirects and mock login', () => {
       initialUser: { id: 'u1', displayName: 'Test Member', role: 'member', isMock: true },
     });
 
-    expect(screen.getByRole('heading', { name: /ቤተሰብ ምደባ/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Family Allocation/i })).toBeInTheDocument();
   });
 
   it('allows media_team to access /dashboard/media and redirects them away from /dashboard/hawaryat', () => {
     const mediaUser = { id: 'u2', displayName: 'Media User', role: 'media_team', isMock: true };
     const { unmount } = renderAt('/dashboard/media', { initialUser: mediaUser });
-    expect(screen.getByRole('heading', { name: /የሚዲያ ዳሽቦርድ/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Media Dashboard/i })).toBeInTheDocument();
     unmount();
 
     renderAt('/dashboard/hawaryat', { initialUser: mediaUser });
-    expect(screen.getByRole('heading', { name: /የሚዲያ ዳሽቦርድ/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Media Dashboard/i })).toBeInTheDocument();
   });
 
-  it('signs out from the header and redirects back to home', async () => {
+  it('signs out from the header and redirects to /login without redirect notice', async () => {
     const user = userEvent.setup();
     renderAt('/family', {
       initialUser: { id: 'u3', displayName: 'Test User', role: 'member', isMock: true },
     });
 
-    expect(screen.getByRole('heading', { name: /ቤተሰብ ምደባ/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Family Allocation/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Logout' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Welcome to Arat Kilo Gibi Gubae/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
     });
+    expect(screen.getByLabelText(/Display name/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
+    expect(screen.queryByText(/Sign in required to open/i)).not.toBeInTheDocument();
+  });
+
+  it('clears redirect notice when signing out on /login with stale state.from', async () => {
+    const user = userEvent.setup();
+    render(
+      <AuthProvider
+        initialUser={{ id: 'u5', displayName: 'Test User', role: 'member', isMock: true }}
+      >
+        <MemoryRouter
+          initialEntries={[{ pathname: '/login', state: { from: { pathname: '/family' } } }]}
+        >
+          <AppShell />
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByLabelText(/Display name/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Sign in required to open/i)).not.toBeInTheDocument();
+  });
+
+  it('redirects to /login when visiting a protected route after signing out on /login', async () => {
+    const user = userEvent.setup();
+    render(
+      <AuthProvider
+        initialUser={{ id: 'u4', displayName: 'Test User', role: 'member', isMock: true }}
+      >
+        <MemoryRouter initialEntries={['/login']}>
+          <AppShell />
+          <Link to="/family">Go to family</Link>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByLabelText(/Display name/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Go to family' }));
+    expect(screen.getByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
+    expect(screen.getByText('/family')).toBeInTheDocument();
   });
 });
 
@@ -127,7 +170,7 @@ describe('Navbar navigation', () => {
     expect(within(desktopNav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(within(desktopNav).getByRole('link', { name: 'Divisions' }));
-    expect(await screen.findByRole('heading', { name: /ክፍላት/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Divisions/i })).toBeInTheDocument();
     expect(within(desktopNav).getByRole('link', { name: 'Divisions' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -143,7 +186,7 @@ describe('Navbar navigation', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
     await user.click(within(menu).getByRole('link', { name: 'Divisions' }));
-    expect(await screen.findByRole('heading', { name: /ክፍላት/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Divisions/i })).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
@@ -151,8 +194,10 @@ describe('Navbar navigation', () => {
     const user = userEvent.setup();
     renderAt('/');
 
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /Join Us Today/i }));
-    expect(await screen.findByRole('heading', { name: /ወደ መለያዎ ይግቡ/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Sign In to Your Account/i })).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 });
 

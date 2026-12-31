@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { DEFAULT_ROLE_ROUTES, MOCK_ROLES } from '../context/authRoles';
+import { DEFAULT_ROLE_ROUTES, ROLES } from '../context/authRoles';
 import { useAuth } from '../context/AuthContext';
 import { formatEthiopianDate } from '../utils/ethiopianDate';
 
@@ -25,6 +25,13 @@ export default function LoginPage() {
     navigate(destination, { replace: true });
   };
 
+  const handleSignOut = () => {
+    startTransition(() => {
+      navigate('/login', { replace: true, state: null });
+      logout();
+    });
+  };
+
   return (
     <main id="main" className="container shell-auth-page">
       <section className="shell-auth-card" aria-labelledby="login-heading">
@@ -33,7 +40,7 @@ export default function LoginPage() {
           <span className="shell-date-pill">{formatEthiopianDate()}</span>
         </div>
 
-        <h1 id="login-heading">ወደ መለያዎ ይግቡ</h1>
+        <h1 id="login-heading">Sign In to Your Account</h1>
         <p className="subtitle">Sign in to preview protected routes</p>
 
         <p className="shell-auth-notice">
@@ -62,22 +69,22 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="shell-btn-outline"
-                onClick={logout}
+                onClick={handleSignOut}
               >
-                ውጣ (Sign out)
+                Sign out
               </button>
             </div>
           </div>
         ) : (
           <form className="shell-auth-form" onSubmit={handleSubmit}>
             <label htmlFor="mock-display-name" className="shell-field-label">
-              መጠሪያ ስም (Display name, optional)
+              Display name (optional)
               <input
                 id="mock-display-name"
                 name="displayName"
                 type="text"
                 autoComplete="off"
-                placeholder="e.g. አባል"
+                placeholder="e.g. Natnael"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 className="shell-field-input"
@@ -85,7 +92,7 @@ export default function LoginPage() {
             </label>
 
             <label htmlFor="mock-role-select" className="shell-field-label">
-              ሚና ይምረጡ (Mock role)
+              Select role (Mock role)
               <select
                 id="mock-role-select"
                 name="role"
@@ -93,7 +100,7 @@ export default function LoginPage() {
                 onChange={(e) => setSelectedRole(e.target.value)}
                 className="shell-field-input"
               >
-                {MOCK_ROLES.map((roleOption) => (
+                {ROLES.map((roleOption) => (
                   <option key={roleOption.id} value={roleOption.id}>
                     {roleOption.label}
                   </option>
@@ -102,14 +109,14 @@ export default function LoginPage() {
             </label>
 
             <button type="submit" className="shell-btn-gold shell-submit-btn">
-              ግባ (Continue with Mock Session)
+              Continue with Mock Session
             </button>
           </form>
         )}
 
         <div className="shell-placeholder-actions">
           <Link to="/" className="shell-back-link">
-            ← ወደ ዋና ገጽ (Back to Home)
+            ← Back to Home
           </Link>
         </div>
       </section>

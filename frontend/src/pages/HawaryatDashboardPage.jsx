@@ -6,8 +6,7 @@ export default function HawaryatDashboardPage() {
 
   return (
     <PlaceholderPage
-      title="የሐዋርያት ዳሽቦርድ"
-      subtitle="Hawaryat Dashboard"
+      title="Hawaryat Dashboard"
       badge="Protected · Hawarya Role"
       isProtected
       roleLabel={role}
