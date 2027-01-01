@@ -80,7 +80,7 @@ export default function VolunteeringPage() {
           <p className="volunteering-count"><strong>{total}</strong> opportunities open</p>
         </div>
 
-        {!isLoading && !loadError && urgentCount > 0 && (
+        {!isLoading && !loadError && (
           <aside className="urgent-notice" aria-label={`${urgentCount} urgent opportunities`}>
             <span className="urgent-icon" aria-hidden="true">!</span>
             <div><strong>Needed soon</strong><p>{urgentCount} opportunities need a few extra hands right away.</p></div>

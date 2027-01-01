@@ -94,6 +94,22 @@ describe('VolunteeringPage', () => {
     expect(screen.queryByRole('heading', { name: 'Serve a community meal' })).not.toBeInTheDocument();
   });
 
+  it('keeps Show all available when changing to a page with no urgent opportunities', async () => {
+    const user = userEvent.setup();
+    render(<VolunteeringPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Serve a community meal' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /See urgent/ }));
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+
+    expect(await screen.findByRole('heading', { name: 'No urgent opportunities on this page' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: '0 urgent opportunities' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show all/ }));
+
+    expect(await screen.findByRole('heading', { name: 'Prepare youth supplies' })).toBeInTheDocument();
+  });
+
   it('renders the empty state when there are no open opportunities', async () => {
     mockOpportunities.splice(0);
     render(<VolunteeringPage />);
