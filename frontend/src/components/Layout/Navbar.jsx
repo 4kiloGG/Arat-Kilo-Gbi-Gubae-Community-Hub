@@ -25,6 +25,7 @@ export default function Navbar() {
     { path: '/gallery', label: 'Gallery' },
     { path: '/bahre-hasab', label: 'ባህረ ሐሳብ' },
     { path: '/bible-study', label: 'Bible Study' },
+    { path: '/events', label: 'Events' },
     { path: '/contact', label: 'Contact Us' },
   ];
 

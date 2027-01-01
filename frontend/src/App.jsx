@@ -10,6 +10,7 @@ import GalleryPage from './pages/GalleryPage';
 import BahreHasabPage from './pages/BahreHasabPage';
 import ContactPage from './pages/ContactPage';
 import BibleStudyPage from './pages/BibleStudyPage';
+import EventsPage from './pages/EventsPage';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/bahre-hasab" element={<BahreHasabPage />} />
         <Route path="/bible-study" element={<BibleStudyPage />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

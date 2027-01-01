@@ -16,10 +16,13 @@ Use `npm run build` for a production build and `npm run lint` for ESLint. Set `V
 | Path | Current page |
 | --- | --- |
 | `/` | Home |
+| `/events` | Events and announcements |
 | `/bible-study` | Four-year Bible study curriculum |
 | `/resources` | Academic and spiritual resources |
 | `/gallery` | Gallery |
 | `/bahre-hasab` | Ethiopian Orthodox calendar |
 | `/contact` | Contact and feedback form |
+
+The `/events` page displays community events and announcements using local mock data until the backend endpoints are available. Ethiopian Calendar date integration is pending the shared date helper from FE-01.
 
 Routes still needed for the approved product scope are listed in [`../docs/architecture.md`](../docs/architecture.md#baseline-gaps).

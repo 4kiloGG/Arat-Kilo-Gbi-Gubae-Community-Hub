@@ -29,6 +29,7 @@ export default function Footer() {
               <li><Link to="/resources">Resources</Link></li>
               <li><Link to="/bible-study">Bible Study</Link></li>
               <li><Link to="/gallery">Gallery</Link></li>
+              <li><Link to="/events">Events</Link></li>
               <li><Link to="/bahre-hasab">ባህረ ሐሳብ</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
             </ul>
