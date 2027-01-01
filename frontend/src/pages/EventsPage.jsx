@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { mockAnnouncements, mockEvents } from '../data/events';
 import { filterAnnouncements, filterEvents, getCalendarDate } from '../utils/eventFilters';
+import { formatAnnouncementDateLabel, formatEventDateLabel } from '../utils/eventDateLabels';
 
 const eventCategories = [
   'prayer',
@@ -14,17 +15,6 @@ const eventCategories = [
 ];
 const postKinds = ['announcement', 'course_ad', 'volunteer_call', 'incident', 'abnet'];
 
-const dateTimeFormatter = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Africa/Addis_Ababa',
-});
-
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeZone: 'Africa/Addis_Ababa',
-});
-
 const divisionNames = {
   'division-community-service': 'Community Service',
   'division-education': 'Education',
@@ -32,13 +22,6 @@ const divisionNames = {
   'division-abnet': 'Abnet',
 };
 const announcementDivisions = [...new Set(mockAnnouncements.map(({ divisionId }) => divisionId))];
-
-function formatDate(value, formatter) {
-  if (!value) return 'Date to be announced';
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Date to be announced' : formatter.format(date);
-}
 
 function formatLabel(value) {
   return value.replaceAll('_', ' ');
@@ -191,7 +174,7 @@ export default function EventsPage() {
               {filteredEvents.map((event) => (
                 <article className="event-card" key={event.id}>
                   <div className="event-content">
-                    <p className="event-date">{formatDate(event.startsAt, dateTimeFormatter)}</p>
+                    <p className="event-date">{formatEventDateLabel(event.startsAt)}</p>
                     <h3>{event.title}</h3>
                     <p className="event-description">
                       Category: {formatLabel(event.category)}
@@ -295,7 +278,7 @@ export default function EventsPage() {
                 <article className="event-card" key={announcement.id}>
                   <div className="event-content">
                     <p className="event-date">
-                      Published {formatDate(announcement.publishedAt, dateFormatter)}
+                      Published {formatAnnouncementDateLabel(announcement.publishedAt)}
                     </p>
                     <h3>{announcement.title}</h3>
                     <p className="event-description">
