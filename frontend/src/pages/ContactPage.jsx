@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { submitContactForm } from '../services/api';
+import { socialLinks } from '../data/siteContent';
 
 /**
  * Contact Us page — Contact info cards and feedback form.
@@ -70,7 +71,7 @@ export default function ContactPage() {
               </div>
               <div className="contact-content">
                 <h3>Telegram</h3>
-                <a href="https://t.me/gubaeze4k" target="_blank" rel="noopener noreferrer" className="contact-link">@gubaeze4k</a>
+                <a href={socialLinks.community[0].href} target="_blank" rel="noopener noreferrer" className="contact-link">@gubaeze4k</a>
                 <span className="contact-label">Community Channel</span>
               </div>
             </div>
@@ -84,7 +85,7 @@ export default function ContactPage() {
               </div>
               <div className="contact-content">
                 <h3>Location</h3>
-                <a href="https://maps.app.goo.gl/uQji4xtGEvLBAoFf6" target="_blank" rel="noopener noreferrer" className="contact-link">
+                <a href={socialLinks.location[0].href} target="_blank" rel="noopener noreferrer" className="contact-link">
                   Arat Kilo, Addis Ababa
                 </a>
                 <span className="contact-label">Physical Location</span>

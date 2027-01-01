@@ -4,6 +4,10 @@ info:
   version: 1.0.0-draft
   summary: Contract for the community website and member services
   description: |
+    Implementation baseline: React 19, Vite, and JavaScript for the frontend; Python FastAPI,
+    SQLAlchemy, Alembic, and psycopg for the API; Supabase PostgreSQL in schema gg.
+    Frontend tests use Vitest and backend tests use pytest.
+
     The health check and public Bible study reading-plan operations are implemented.
     Other Phase 1 routes remain planned. Phase 2 operations require authentication
     and must remain unavailable until authorization and consent behavior are implemented.

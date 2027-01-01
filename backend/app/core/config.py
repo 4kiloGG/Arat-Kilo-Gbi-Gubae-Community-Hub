@@ -28,7 +28,7 @@ def get_settings() -> Settings:
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
     raw_database_url = os.getenv(
         "DATABASE_URL",
-        "postgresql+psycopg://gg_app:change-me@localhost:5432/gibi_gubae",
+        "postgresql+psycopg://gg_api:change-me@localhost:5432/gibi_gubae",
     )
     return Settings(
         database_url=normalize_database_url(raw_database_url),

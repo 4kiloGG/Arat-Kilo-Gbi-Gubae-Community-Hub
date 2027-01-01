@@ -13,21 +13,35 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Set `DATABASE_URL` and `CORS_ORIGINS` from the root `../.env.example` (in an untracked root `../.env`, the shell, or your deployment environment). For PostgreSQL, migrations create the `gg` schema and application tables.
+Copy the root `../.env.example` to an untracked `../.env.runtime` and set `DATABASE_URL` and `CORS_ORIGINS` there. `DATABASE_URL` is for the running API and should authenticate as `gg_api`, a login role that inherits the `gg_app` permissions. Use a separate database-owner `MIGRATION_DATABASE_URL` for Alembic only, supplied temporarily in the migration shell or migration runner. Never place the owner URL in an environment file loaded by the running API.
 
-Start the API server using the root `../.env`:
+Start the API server using the root `../.env.runtime`:
 
 ```sh
-python -m uvicorn app.main:app --reload --port 8000 --env-file ../.env
+python -m uvicorn app.main:app --reload --port 8000 --env-file ../.env.runtime
 ```
 
-To run Alembic migrations or the curriculum importer against Supabase/PostgreSQL from PowerShell, set `$env:DATABASE_URL` in your shell first (neither command loads `../.env` automatically):
+To run Alembic migrations against Supabase/PostgreSQL from PowerShell, set the owner connection for migrations. Alembic prefers `MIGRATION_DATABASE_URL` and falls back to `DATABASE_URL`. It does not load `../.env` automatically:
 
 ```powershell
-$env:DATABASE_URL = "<your-supabase-session-pooler-url>"
+$env:MIGRATION_DATABASE_URL = "<database-owner-session-pooler-url>"
 python -m alembic upgrade head
-python -m app.bible_study.load_curricula
 ```
+
+After migrations create the non-login `gg_app` role, create the runtime login and grant it membership. The script prompts for the password without echoing it; do not add it to the repository:
+
+```powershell
+psql "$env:MIGRATION_DATABASE_URL" -f ..\database\provision_api_role.sql
+```
+
+Create the Supabase Storage buckets and load the reviewed Phase 1 sample data as the database owner:
+
+```powershell
+psql "$env:MIGRATION_DATABASE_URL" -f ..\database\setup_storage_buckets.sql
+psql "$env:MIGRATION_DATABASE_URL" -f ..\database\seed_phase1.sql
+```
+
+The storage setup creates public-read buckets only; it does not add upload policies. The seed is repeatable, creates no member/admin accounts, and keeps sample content unpublished. Do not seed accounts or attendance thresholds before authentication, permission assignments, and attendance policy are approved.
 
 For a local preview without PostgreSQL, point `DATABASE_URL` to SQLite and bootstrap the schema plus curricula in one command:
 
@@ -41,9 +55,10 @@ The SQLite database is local development data and is ignored by Git. Production 
 
 The service is available at `http://localhost:8000/api/v1`; interactive API documentation is at `/api/v1/docs`. Vite already proxies `/api` to port 8000.
 
-After applying migrations to PostgreSQL, load the Old and New Testament schedules from `docs/bible_study/`:
+After applying migrations to PostgreSQL, load the Old and New Testament schedules from `docs/bible_study/` using the API runtime login or the database owner:
 
-```sh
+```powershell
+$env:DATABASE_URL = "<gg_api-runtime-session-pooler-url>"
 python -m app.bible_study.load_curricula --check
 python -m app.bible_study.load_curricula
 ```
