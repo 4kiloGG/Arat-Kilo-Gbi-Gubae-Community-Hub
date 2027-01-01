@@ -39,7 +39,7 @@ describe('Application shell routing', () => {
     ['/events', /Events/i],
     ['/gallery', /Gallery/i],
     ['/bahre-hasab', /ባህረ ሐሳብ/],
-    ['/volunteering', /Volunteering/i],
+    ['/volunteering', /Give your time/i],
     ['/hymns', /Hymns/i],
     ['/bible-study', /Bible Study/i],
     ['/contact', /Contact/i],
