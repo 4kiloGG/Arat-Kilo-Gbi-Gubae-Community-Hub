@@ -49,10 +49,10 @@ def test_all_phase1_tables_create_cleanly_in_sqlite():
     engine.dispose()
 
 
-def test_alembic_has_single_head_at_0002():
+def test_alembic_has_single_head_at_runtime_privileges():
     backend_dir = Path(__file__).resolve().parents[1]
     config = Config(str(backend_dir / "alembic.ini"))
     config.set_main_option("script_location", str(backend_dir / "migrations"))
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["0002_phase1_public"]
+    assert script.get_heads() == ["0003_runtime_role_privileges"]
