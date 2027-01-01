@@ -15,19 +15,6 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.volunteering-intro::after {
-  content: '';
-  position: absolute;
-  width: 390px;
-  height: 390px;
-  right: max(3rem, calc((100vw - 1080px) / 2));
-  top: 54px;
-  border: 1px solid rgba(var(--color-golden-yellow-rgb), 0.24);
-  border-radius: 50%;
-  box-shadow: 0 0 0 34px rgba(var(--color-golden-yellow-rgb), 0.025), 0 0 0 70px rgba(var(--color-golden-yellow-rgb), 0.018);
-  pointer-events: none;
-}
-
 .volunteering-eyebrow {
   color: var(--vol-gold);
   text-transform: uppercase;
@@ -144,7 +131,6 @@
 
 @media (max-width: 720px) {
   .volunteering-intro { min-height: 490px; padding: 58px 1.4rem 210px; }
-  .volunteering-intro::after { width: 260px; height: 260px; right: -75px; top: 118px; }
   .volunteering-intro h1 { font-size: clamp(2.8rem, 12vw, 4.2rem); }
   .volunteering-verse { right: auto; left: 1.4rem; bottom: 33px; width: min(280px, calc(100% - 2.8rem)); }
   .volunteering-list-section { padding: 48px 1.2rem 60px; }
