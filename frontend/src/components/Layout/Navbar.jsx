@@ -57,7 +57,11 @@ export default function Navbar() {
           <span className="brand-name">አራት ኪሎ ግቢ ጉባኤ</span>
         </Link>
 
-        <ul className={`nav-links ${menuOpen ? 'active' : ''}`} onClick={(e) => e.stopPropagation()}>
+        <ul
+          id="primary-navigation"
+          className={`nav-links ${menuOpen ? 'active' : ''}`}
+          onClick={(e) => e.stopPropagation()}
+        >
           {navItems.map(({ path, label }) => (
             <li key={path}>
               <Link
@@ -75,7 +79,9 @@ export default function Navbar() {
           <button
             className={`mobile-menu-btn ${menuOpen ? 'active' : ''}`}
             onClick={handleMenuToggle}
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
           >
             <span></span>
             <span></span>
