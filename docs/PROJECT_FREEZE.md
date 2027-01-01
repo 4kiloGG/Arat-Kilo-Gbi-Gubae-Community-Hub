@@ -26,6 +26,7 @@ This document separates what is **settled and frozen** (technical architecture, 
 
 - **`0001_bible_study`:** `gg.reading_plans`, `gg.reading_items` (applied on Supabase and served via `/api/v1/reading-plans` and `/api/v1/reading-plans/{planId}/items`).
 - **`0002_phase1_public` ([`0002_phase1_public_tables.py`](../backend/migrations/versions/0002_phase1_public_tables.py)):** `gg.users` (identity anchor), `gg.divisions`, `gg.media_assets`, `gg.posts`, `gg.events`, `gg.event_occurrences`, `gg.resources`, `gg.resource_chapters`, `gg.hymns`, `gg.hymn_media`, `gg.albums`, `gg.album_photos`, `gg.volunteer_opportunities`, `gg.service_requests`, `gg.fundraising_projects`, `gg.content_blocks`, `gg.history_milestones`, `gg.leadership_teams`, `gg.social_links` (applied on Supabase; endpoints remain to be built in Phase 1).
+- **`0003_runtime_role_privileges` ([`0003_runtime_role_privileges.py`](../backend/migrations/versions/0003_runtime_role_privileges.py)):** grants the API privilege group access to migrated tables and sequences; it must be applied with the database-owner migration URL.
 
 ### Frozen Tables & Features (Do Not Implement Until Signed Off)
 
@@ -33,6 +34,12 @@ The remaining tables in [`../database/gibi_gubae_schema.sql`](../database/gibi_g
 
 - **Phase 2 (Member & Staff Services):** `sessions`, `member_profiles`, `role_assignments`, `families`, `family_members`, `family_hawaryat`, `confession_fathers`, `confession_assignments`, `gathering_types`, `gatherings`, `attendance`, `notifications`, `notification_recipients`, `reading_progress`, `volunteer_signups`, `feedback`, `office_messages`, `audit_log`.
 - **Phase 3 (Backlog):** `courses`, `course_lessons`, `enrollments` (digitized courses), `books`, `book_copies`, `book_loans` (digital book lending), `cases`, `case_notes` (case report dashboard), plus incident alert workflows, dorm/4K Shop orders, and alumni coordination.
+
+### Repeatable local and Supabase setup
+
+- Apply Alembic migrations with `MIGRATION_DATABASE_URL`, provision the `gg_api` runtime login with [`../database/provision_api_role.sql`](../database/provision_api_role.sql), then seed unpublished Phase 1 examples with [`../database/seed_phase1.sql`](../database/seed_phase1.sql).
+- Create the public-read Supabase Storage buckets with [`../database/setup_storage_buckets.sql`](../database/setup_storage_buckets.sql). No write/upload policies are granted.
+- Attendance thresholds and fake member/admin accounts are intentionally not seeded: thresholds are unresolved, authentication is not implemented, and admin access is moving toward explicit permissions rather than fixed role combinations.
 
 ---
 
@@ -52,9 +59,9 @@ No migrations, endpoints, or UI workflows for the items below may be built until
 4. **Authoritative Ethiopian Calendar rules:**
    - Confirm which Ethiopian-calendar conversions and recurring monthly/annual feast or Tsiwa rules must run authoritatively on the server vs. staying client-side in `BahreHasabPage.jsx`.
 5. **Production FastAPI hosting & CORS configuration:**
-   - The shared Supabase PostgreSQL database (`gg` schema) is provisioned, migrated (`0001_bible_study` and `0002_phase1_public`), and seeded with both Bible study curricula. Before public launch, deploy the FastAPI backend host with `DATABASE_URL` (Session pooler) and production `CORS_ORIGINS`, keep `gg` excluded from Supabase Data API exposed schemas, and rotate the initial DB password.
+   - The shared Supabase PostgreSQL database (`gg` schema) is provisioned, migrated (`0001_bible_study` and `0002_phase1_public`), and seeded with both Bible study curricula. Before public launch, deploy the FastAPI backend host with `DATABASE_URL` (Session pooler) and production `CORS_ORIGINS`, configure rate limiting at the selected gateway/shared store, keep `gg` excluded from Supabase Data API exposed schemas, and rotate the initial DB password.
 
-### B. Phase 2 Member, Privacy & RBAC Decisions
+### B. Phase 2 Member, Privacy & Authorization Decisions
 
 6. **Member identity, onboarding & consent:**
    - Confirm who creates member accounts, whether public self-registration is prohibited, how E.164 phone numbers are verified, and what explicit consent text/timestamp is required before setting a member to `active`.
@@ -63,8 +70,9 @@ No migrations, endpoints, or UI workflows for the items below may be built until
 8. **Confession father & family data visibility (አባላት እንክብካቤ ክፍል):**
    - Confirm whether confession-father (`ንስሐ አባት`) assignment and coordinator (`አስተባባሪ`) phone numbers are visible strictly to the assigned member, and confirm who is authorized to manage or view coordinator contacts.
    - **Hard privacy rule:** Never store confession text or confession details anywhere in the database or API.
+
 9. **Staff roles, audit & office access (ኦዲት ክፍል & ፅህፈት ቤት):**
-   - Confirm exact RBAC matrix for `admin`, `office`, `executive`, `division_head`, `division_staff`, `hawarya`, `auditor`, and `member`, including who can view anonymous vs. attributed division feedback and office message threads.
+   - Confirm the fixed permission catalog and approval rules for Super Admins granting or revoking access to individual admin areas, including who can view anonymous vs. attributed division feedback and office message threads. Do not create a role for every permission combination; the role enum in the full schema remains a draft and is not the admin authorization implementation.
 
 ### C. Phase 3 Backlog Decisions (Blocked Until Clarified)
 

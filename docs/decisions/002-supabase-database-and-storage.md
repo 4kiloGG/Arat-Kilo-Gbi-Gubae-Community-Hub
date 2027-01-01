@@ -6,7 +6,7 @@
 ## Decision
 
 1. **Common database:** Use **Supabase Managed PostgreSQL** (project URL `https://woubauqprpwsmymmezrk.supabase.co`) as the single shared database for all environments (staging and production), replacing divergent local-only databases.
-2. **Backend data access:** Keep **Python FastAPI + SQLAlchemy + Alembic (`psycopg`)** under `backend/` as the sole database owner. The backend connects server-side using `DATABASE_URL` (Supabase PostgreSQL **Session pooler** URI on port `5432`, which supports IPv4 networks and SQLAlchemy/psycopg prepared statements).
+2. **Backend data access:** Keep **Python FastAPI + SQLAlchemy + Alembic (`psycopg`)** under `backend/` as the sole database owner. The running API connects server-side using `DATABASE_URL` (Supabase PostgreSQL **Session pooler** URI on port `5432`) as `gg_api`, a login role that inherits grants from the non-login `gg_app` role. Alembic uses the separate database-owner `MIGRATION_DATABASE_URL`; do not run the API with that owner credential.
    - Local development and CI tests may still use SQLite (`sqlite:///./local.db` or `:memory:` via `schema_translate_map={"gg": None}`) for offline previews and unit tests, while schema migrations target PostgreSQL.
 3. **PostgreSQL schema (`gg`):** Keep all application tables inside the **`gg` schema** (matching [`database/gibi_gubae_schema.sql`](../../database/gibi_gubae_schema.sql) and Alembic migration `0001_bible_study`).
    - Keeping application tables in `gg` (and leaving `gg` unexposed in Supabase PostgREST Data API settings) prevents accidental public REST exposure through the Supabase `anon` key.
@@ -15,6 +15,7 @@
    - **Migrated now (Phase 1 + shared `users` identity anchor):** `0001_bible_study` (`reading_plans`, `reading_items`) and `0002_phase1_public` (`0002_phase1_public_tables.py`: `users`, `divisions`, `media_assets`, `posts`, `events`, `event_occurrences`, `resources`, `resource_chapters`, `hymns`, `hymn_media`, `albums`, `album_photos`, `volunteer_opportunities`, `service_requests`, `fundraising_projects`, `content_blocks`, `history_milestones`, `leadership_teams`, `social_links`).
    - **Frozen until business decisions are confirmed (Phase 2 & Phase 3):** `sessions`, `member_profiles`, `role_assignments`, `families`, `family_members`, `family_hawaryat`, `confession_fathers`, `confession_assignments`, `gathering_types`, `gatherings`, `attendance`, `notifications`, `notification_recipients`, `reading_progress`, `volunteer_signups`, `courses`, `course_lessons`, `enrollments`, `books`, `book_copies`, `book_loans`, `cases`, `case_notes`, `feedback`, `office_messages`, `audit_log`.
 5. **Media storage:** Use **Supabase Storage** buckets (`gallery`, `posters`, `hymns`, `resources`) managed server-side by the FastAPI backend (`SUPABASE_SERVICE_ROLE_KEY` server-only). Upload endpoints stay unimplemented until upload size/MIME limits and audio/video hosting rules are confirmed.
+6. **Tests and review:** Use Vitest for frontend tests and pytest for backend tests. Target pull-request review within 48 hours.
 
 ## Rejected Alternatives
 
