@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,6 +84,9 @@ describe('VolunteeringPage', () => {
     expect(await screen.findByRole('heading', { name: 'Serve a community meal' })).toBeInTheDocument();
     expect(screen.getByText('5', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText(/Urgent/)).toBeInTheDocument();
+    const firstCard = screen.getByRole('heading', { name: 'Serve a community meal' }).closest('.opportunity-card');
+    expect(firstCard.querySelector('.opportunity-card-top')).toContainElement(firstCard.querySelector('.open-label'));
+    expect(within(firstCard).getByRole('button', { name: 'Take Part' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Prepare youth supplies' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Page 2' }));

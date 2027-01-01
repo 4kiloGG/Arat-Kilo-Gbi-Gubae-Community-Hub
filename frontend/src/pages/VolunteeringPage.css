@@ -103,17 +103,21 @@
 .opportunity-card:hover { border-color: rgba(var(--color-golden-yellow-rgb), 0.35); background: rgba(var(--color-white-rgb), 0.055); }
 .opportunity-card.is-urgent { border-top: 2px solid var(--vol-gold); }
 .opportunity-card-top { display: flex; justify-content: space-between; align-items: center; }
+.opportunity-card-badges { display: flex; align-items: center; gap: 10px; }
 .opportunity-number { color: rgba(var(--color-white-rgb), 0.38); font-size: 0.7rem; letter-spacing: 0.12em; }
 .opportunity-urgent { color: var(--vol-gold); font-size: 0.69rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
 .opportunity-urgent span { font-size: 0.9rem; margin-right: 4px; }
+.open-label { display: inline-flex; align-items: center; gap: 6px; color: var(--vol-cream); font-size: 0.68rem; }
+.open-label i { width: 7px; height: 7px; background: var(--vol-gold); border-radius: 50%; }
 .opportunity-card h3 { margin-top: 17px; max-width: 390px; color: var(--vol-cream); font-size: 1.23rem; line-height: 1.25; }
 .opportunity-description { min-height: 44px; margin-top: 9px; color: var(--vol-muted); font-size: 0.84rem; line-height: 1.55; }
 .opportunity-details { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; }
 .opportunity-details p { display: flex; align-items: center; gap: 7px; color: rgba(var(--color-white-rgb), 0.76); font-size: 0.78rem; }
 .detail-icon { color: var(--vol-gold); font-size: 1rem; }
 .opportunity-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 17px; border-top: 1px solid var(--border-subtle); color: rgba(var(--color-white-rgb), 0.56); font-size: 0.72rem; }
-.open-label { display: inline-flex; align-items: center; gap: 6px; color: var(--vol-cream); }
-.open-label i { width: 7px; height: 7px; background: var(--vol-gold); border-radius: 50%; }
+.opportunity-take-part { margin-left: auto; padding: 9px 16px; border: 1px solid var(--vol-gold); background: var(--vol-gold); color: var(--vol-ink); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
+.opportunity-take-part:hover { background: transparent; color: var(--vol-gold); }
+.opportunity-take-part:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .no-opportunities { padding: 40px 0; color: var(--vol-muted); }
 .opportunity-state { display: flex; align-items: center; gap: 16px; min-height: 168px; padding: 28px; border: 1px solid var(--border-subtle); background: rgba(var(--color-white-rgb), 0.035); }
 .opportunity-state h3 { color: var(--vol-cream); font-size: 1.1rem; }

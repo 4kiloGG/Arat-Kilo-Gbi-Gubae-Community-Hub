@@ -116,7 +116,10 @@ export default function VolunteeringPage() {
               <article className={`opportunity-card${opportunity.urgent ? ' is-urgent' : ''}`} key={opportunity.id}>
                 <div className="opportunity-card-top">
                   <span className="opportunity-number">0{index + 1}</span>
-                  {opportunity.urgent && <span className="opportunity-urgent"><span aria-hidden="true">✳</span> Urgent</span>}
+                  <div className="opportunity-card-badges">
+                    {opportunity.urgent && <span className="opportunity-urgent"><span aria-hidden="true">✳</span> Urgent</span>}
+                    <span className="open-label"><i /> Open</span>
+                  </div>
                 </div>
                 <h3>{opportunity.title}</h3>
                 <p className="opportunity-description">{opportunity.description || 'Join our community and lend a hand.'}</p>
@@ -126,7 +129,7 @@ export default function VolunteeringPage() {
                 </div>
                 <div className="opportunity-card-bottom">
                   {opportunity.capacity && <span>{opportunity.capacity} volunteer spots</span>}
-                  <span className="open-label"><i /> Open</span>
+                  <button className="opportunity-take-part" type="button">Take Part</button>
                 </div>
               </article>
             ))}
