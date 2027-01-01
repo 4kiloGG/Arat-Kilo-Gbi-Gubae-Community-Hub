@@ -1,5 +1,7 @@
 """FastAPI application factory and health endpoint."""
 
+import logging
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
@@ -7,6 +9,8 @@ from fastapi.responses import JSONResponse
 
 from app.bible_study.router import router as bible_study_router
 from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
@@ -57,6 +61,25 @@ def create_app() -> FastAPI:
                     {"field": ".".join(str(part) for part in issue["loc"]), "message": issue["msg"]}
                     for issue in error.errors()
                 ],
+            },
+        )
+
+    @application.exception_handler(Exception)
+    async def unexpected_problem(request: Request, error: Exception) -> JSONResponse:
+        logger.error(
+            "Unhandled API exception for %s",
+            request.url.path,
+            exc_info=(type(error), error, error.__traceback__),
+        )
+        return JSONResponse(
+            status_code=500,
+            media_type="application/problem+json",
+            content={
+                "type": "about:blank",
+                "title": "Internal Server Error",
+                "status": 500,
+                "detail": "An unexpected error occurred.",
+                "instance": request.url.path,
             },
         )
 
