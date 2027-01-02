@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -56,6 +57,77 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class AuthSession(Base):
+    __tablename__ = "sessions"
+    __table_args__ = (
+        CheckConstraint("expires_at > created_at", name="ck_sessions_expiry"),
+        Index("ix_sessions_user_id", "user_id"),
+        {"schema": "gg"},
+    )
+
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        _ID, ForeignKey("gg.users.id", ondelete="CASCADE"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+ADMIN_PERMISSION_KEYS = (
+    "volunteering.manage",
+    "hymns.manage",
+    "case_reports.manage",
+    "programs.manage",
+    "hawaryat.manage",
+    "bible_study.manage",
+    "gallery.manage",
+    "media_kfl.manage",
+    "admin.permissions.manage",
+)
+
+
+class AdminPermissionGrant(Base):
+    __tablename__ = "admin_permission_grants"
+    __table_args__ = (
+        CheckConstraint(
+            "permission_key IN ("
+            "'volunteering.manage', 'hymns.manage', 'case_reports.manage', "
+            "'programs.manage', 'hawaryat.manage', 'bible_study.manage', "
+            "'gallery.manage', 'media_kfl.manage', 'admin.permissions.manage')",
+            name="ck_admin_permission_grants_key",
+        ),
+        Index(
+            "uq_admin_permission_grants_active",
+            "user_id",
+            "permission_key",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
+            sqlite_where=text("revoked_at IS NULL"),
+        ),
+        Index("ix_admin_permission_grants_user_id", "user_id"),
+        {"schema": "gg"},
+    )
+
+    id: Mapped[int] = mapped_column(_ID, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        _ID, ForeignKey("gg.users.id", ondelete="CASCADE"), nullable=False
+    )
+    permission_key: Mapped[str] = mapped_column(String, nullable=False)
+    granted_by: Mapped[int] = mapped_column(
+        _ID, ForeignKey("gg.users.id", ondelete="RESTRICT"), nullable=False
+    )
+    granted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    revoked_by: Mapped[int | None] = mapped_column(
+        _ID, ForeignKey("gg.users.id", ondelete="SET NULL"), nullable=True
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Division(Base):
@@ -344,6 +416,24 @@ class VolunteerOpportunity(Base):
     capacity: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_urgent: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     status: Mapped[str] = mapped_column(String, nullable=False, server_default="open")
+
+
+class VolunteerSignup(Base):
+    __tablename__ = "volunteer_signups"
+    __table_args__ = {"schema": "gg"}
+
+    opportunity_id: Mapped[int] = mapped_column(
+        _ID,
+        ForeignKey("gg.volunteer_opportunities.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    user_id: Mapped[int] = mapped_column(
+        _ID, ForeignKey("gg.users.id", ondelete="CASCADE"), primary_key=True
+    )
+    signed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ServiceRequest(Base):

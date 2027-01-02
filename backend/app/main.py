@@ -7,8 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.admin.router import router as admin_router
+from app.auth.router import router as auth_router
 from app.bible_study.router import router as bible_study_router
 from app.core.config import get_settings
+from app.volunteering.router import router as volunteering_router
 
 logger = logging.getLogger(__name__)
 
@@ -26,10 +29,13 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
         allow_credentials=True,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    application.include_router(auth_router, prefix="/api/v1")
     application.include_router(bible_study_router, prefix="/api/v1")
+    application.include_router(volunteering_router, prefix="/api/v1")
+    application.include_router(admin_router, prefix="/api/v1")
 
     @application.exception_handler(HTTPException)
     async def http_problem(request: Request, error: HTTPException) -> JSONResponse:
@@ -44,6 +50,7 @@ def create_app() -> FastAPI:
                 "detail": str(error.detail),
                 "instance": request.url.path,
             },
+            headers=error.headers,
         )
 
     @application.exception_handler(RequestValidationError)
