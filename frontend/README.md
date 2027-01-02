@@ -21,7 +21,7 @@ Public routes (not wrapped in `ProtectedRoute`):
 | `/about` | About Us (`ስለ እኛ`) | Placeholder |
 | `/divisions` | Divisions (`ክፍላት`) | Placeholder |
 | `/resources` | Academic and spiritual resources (`ግብአቶች`) | Existing |
-| `/events` | Events (`መርሐ ግብራት`) | Placeholder |
+| `/events` | Events and announcements (`መርሐ ግብራት`) | Implemented with mock data; API routes planned |
 | `/gallery` | Gallery (`ፎቶዎች`) | Existing |
 | `/bahre-hasab` | Ethiopian Orthodox calendar (`ባህረ ሐሳብ`) | Existing (reuses `src/utils/ethiopianDate.js`) |
 | `/volunteering` | Volunteering (`በጎ አድራጎት`) | Placeholder |
