@@ -1,6 +1,6 @@
 # Arat Kilo Gibi Gubae website
 
-The repository contains a React single-page app built with Vite and a FastAPI backend. The backend currently implements health and public Bible study reading-plan reads. The Bible Study page shows the current readings, complete schedules, and Excel/PDF export actions. The repository also contains product requirements, a PostgreSQL schema design, and the OpenAPI contract.
+The repository contains a React single-page app built with Vite and a FastAPI backend. The API serves Bible study readings, public volunteering opportunities, volunteer signups, and initial permission-checked administrator operations. The Bible Study page shows the current readings, complete schedules, and Excel/PDF export actions. The repository also contains product requirements, a PostgreSQL schema design, and the OpenAPI contract.
 
 ## Settled implementation baseline
 
@@ -31,10 +31,11 @@ The Vite server prints the local URL. Build and lint commands are `npm run build
 | Path | Purpose | Status |
 | --- | --- | --- |
 | `frontend/` | React + Vite application | Active |
-| `backend/` | FastAPI + SQLAlchemy service, Alembic migrations, and tests | Active; health and Bible study reads |
-| `database/gibi_gubae_schema.sql` | PostgreSQL (`gg` schema) data model reference | Phase 1 tables migrated in `backend/migrations/`; Phase 2/3 frozen |
+| `backend/` | FastAPI + SQLAlchemy service, Alembic migrations, and tests | Active; Bible Study, volunteering, sessions, and admin permissions |
+| `database/gibi_gubae_schema.sql` | PostgreSQL (`gg` schema) data model reference | Alembic chain includes `0004_volunteering_admin_access`; remaining Phase 2/3 features frozen |
 | `database/seed_phase1.sql` | Repeatable, unpublished Phase 1 sample content | Run after Alembic migrations; contains no member accounts |
 | `database/setup_storage_buckets.sql` | Supabase Storage bucket setup | Run as the database owner |
+| `database/bootstrap_super_admin.sql` | One-time Super Admin permission bootstrap | Run as the database owner for an approved active account |
 | `docs/decisions/` & `docs/PROJECT_FREEZE.md` | Settled stack/DB decisions & business freeze | Active governance reference |
 | `docs/Requirements document.md` | Collected product requirements | Source input; unresolved items are listed in the architecture guide |
 | `docs/openapi.yaml` | HTTP API contract | Implemented and planned routes |
@@ -101,7 +102,7 @@ Route: `/bahre-hasab` — public Ethiopian Orthodox calendar using the shared
 
 ### Volunteering
 
-Route: `/volunteering` — public volunteering and charity page; content is still in progress.
+Route: `/volunteering` — public urgent-first opportunity listings with pagination and a “See all opportunities” option. Member signup and manager operations are available in the API; the page does not yet provide signup or admin controls.
 
 ### Hymns
 

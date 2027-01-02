@@ -1,157 +1,162 @@
 import { useEffect, useState } from 'react';
-import { getVolunteerOpportunitiesPage } from '../data/volunteerOpportunities';
+
+import { getVolunteerOpportunitiesPage } from '../services/api';
 import './VolunteeringPage.css';
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 12;
 
 function formatDate(value) {
-  if (!value) return 'Date to be announced';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Date to be announced';
-
-  return new Intl.DateTimeFormat('en', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+  if (!value) return null;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value));
 }
 
 export default function VolunteeringPage() {
-  const [filter, setFilter] = useState('all');
-  const [opportunityPage, setOpportunityPage] = useState(null);
+  const [showAll, setShowAll] = useState(false);
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const urgentOnly = !showAll;
+  const requestKey = `${page}:${urgentOnly}`;
+  const [requestState, setRequestState] = useState(null);
+  const loading = requestState?.key !== requestKey;
+  const error = requestState?.key === requestKey ? requestState.error : '';
+  const results = requestState?.key === requestKey ? requestState.results : null;
 
   useEffect(() => {
-    let cancelled = false;
-    async function loadOpportunities() {
-      setIsLoading(true);
-      setLoadError('');
-      try {
-        const result = await getVolunteerOpportunitiesPage(page, PAGE_SIZE);
-        if (!cancelled) setOpportunityPage(result);
-      } catch {
-        if (!cancelled) setLoadError('Volunteer opportunities could not be loaded. Please try again later.');
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
+    let isCurrentRequest = true;
 
-    loadOpportunities();
-    return () => { cancelled = true; };
-  }, [page]);
+    getVolunteerOpportunitiesPage(page, PAGE_SIZE, urgentOnly)
+      .then((response) => {
+        if (isCurrentRequest) {
+          setRequestState({ key: requestKey, results: response, error: '' });
+        }
+      })
+      .catch((requestError) => {
+        if (isCurrentRequest) {
+          setRequestState({
+            key: requestKey,
+            results: null,
+            error: requestError instanceof Error
+              ? requestError.message
+              : 'Unable to load volunteer opportunities.',
+          });
+        }
+      });
 
-  const opportunities = opportunityPage?.items ?? [];
-  const pageSize = opportunityPage?.pageSize ?? PAGE_SIZE;
-  const total = opportunityPage?.total ?? 0;
-  const totalPages = Math.ceil(total / pageSize);
-  const openOpportunities = opportunities.filter((opportunity) => opportunity.status === 'open');
-  const urgentCount = openOpportunities.filter((opportunity) => opportunity.urgent).length;
-  const visibleOpportunities = filter === 'urgent'
-    ? openOpportunities.filter((opportunity) => opportunity.urgent)
-    : openOpportunities;
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [page, requestKey, urgentOnly]);
+
+  const opportunities = results?.items ?? [];
+  const total = results?.total ?? 0;
+  const pageCount = Math.ceil(total / PAGE_SIZE);
+
+  function toggleListing() {
+    setPage(1);
+    setShowAll((current) => !current);
+  }
 
   return (
-    <main id="main" className="volunteering-page">
-      <section className="volunteering-intro">
-        <p className="volunteering-eyebrow">Serve together · Grow together</p>
-        <h1>Give your time.<br />Make a difference.</h1>
-        <p className="volunteering-lede">
-          Find a way to care for our community, support our neighbors, and put our faith into action.
+    <main id="main" className="container volunteering-page">
+      <header className="volunteering-hero">
+        <p className="volunteering-eyebrow">Serve the community</p>
+        <h1>Give your time</h1>
+        <p>
+          Find a way to support the Gibi Gubae community. Urgent opportunities are shown
+          first; choose to see all open opportunities whenever you like.
         </p>
-        <a className="volunteering-jump" href="#opportunities">Explore opportunities <span aria-hidden="true">↓</span></a>
-        <div className="volunteering-verse" aria-label="Community service message">
-          <span className="verse-mark" aria-hidden="true">“</span>
-          <p>Small acts of service can bring hope and care to the people around us.</p>
-          <span className="verse-rule" aria-hidden="true" />
-          <span className="verse-caption">Our community, together</span>
-        </div>
-      </section>
+        <button className="volunteering-toggle" type="button" onClick={toggleListing}>
+          {showAll ? 'Show urgent only' : 'See all opportunities'}
+        </button>
+      </header>
 
-      <section className="volunteering-list-section" id="opportunities">
-        <div className="volunteering-section-heading">
+      <section className="volunteering-results" aria-labelledby="volunteering-results-title">
+        <div className="volunteering-results-heading">
           <div>
-            <p className="volunteering-eyebrow">Find your place to help</p>
-            <h2>Open opportunities</h2>
+            <p className="volunteering-eyebrow">
+              {showAll ? 'All open opportunities' : 'Priority opportunities'}
+            </p>
+            <h2 id="volunteering-results-title">
+              {showAll ? 'All open opportunities' : 'Urgent opportunities'}
+            </h2>
           </div>
-          <p className="volunteering-count"><strong>{total}</strong> opportunities open</p>
+          {!loading && !error && (
+            <p className="volunteering-count" aria-live="polite">
+              {total} {total === 1 ? 'opportunity' : 'opportunities'}
+            </p>
+          )}
         </div>
 
-        {!isLoading && !loadError && (
-          <aside className="urgent-notice" aria-label={`${urgentCount} urgent opportunities`}>
-            <span className="urgent-icon" aria-hidden="true">!</span>
-            <div><strong>Needed soon</strong><p>{urgentCount} opportunities need a few extra hands right away.</p></div>
-            <button type="button" onClick={() => setFilter(filter === 'urgent' ? 'all' : 'urgent')}>
-              {filter === 'urgent' ? 'Show all' : 'See urgent'} <span aria-hidden="true">→</span>
-            </button>
-          </aside>
+        {loading && <p className="volunteering-message" role="status">Loading opportunities…</p>}
+        {error && <p className="volunteering-message volunteering-error" role="alert">{error}</p>}
+        {!loading && !error && opportunities.length === 0 && (
+          <p className="volunteering-message">
+            {showAll
+              ? 'There are no open volunteer opportunities right now.'
+              : 'There are no urgent opportunities right now. You can see all open opportunities instead.'}
+          </p>
         )}
 
-        {isLoading ? (
-          <div className="opportunity-state is-loading" role="status" aria-live="polite">
-            <span className="loading-indicator" aria-hidden="true" />
-            <div><h3>Finding ways to help</h3><p>Loading volunteer opportunities…</p></div>
-          </div>
-        ) : loadError ? (
-          <div className="opportunity-state is-error" role="alert">
-            <span className="state-symbol" aria-hidden="true">!</span>
-            <div><h3>We couldn’t load opportunities</h3><p>{loadError}</p></div>
-          </div>
-        ) : openOpportunities.length === 0 ? (
-          <div className="opportunity-state is-empty" role="status">
-            <span className="state-symbol" aria-hidden="true">✳</span>
-            <div><h3>No open opportunities right now</h3><p>Please check back soon for another way to serve.</p></div>
-          </div>
-        ) : visibleOpportunities.length === 0 ? (
-          <div className="opportunity-state is-empty" role="status">
-            <span className="state-symbol" aria-hidden="true">✳</span>
-            <div><h3>No urgent opportunities on this page</h3><p>View all open opportunities to see other ways to help.</p></div>
-          </div>
-        ) : (
-          <div className="opportunity-grid">
-            {visibleOpportunities.map((opportunity, index) => (
-              <article className={`opportunity-card${opportunity.urgent ? ' is-urgent' : ''}`} key={opportunity.id}>
-                <div className="opportunity-card-top">
-                  <span className="opportunity-number">0{index + 1}</span>
-                  <div className="opportunity-card-badges">
-                    {opportunity.urgent && <span className="opportunity-urgent"><span aria-hidden="true">✳</span> Urgent</span>}
-                    <span className="open-label"><i /> Open</span>
+        {!loading && !error && opportunities.length > 0 && (
+          <div className="volunteering-grid">
+            {opportunities.map((opportunity) => {
+              const date = formatDate(opportunity.startsAt);
+              return (
+                <article className="volunteering-card" key={opportunity.id}>
+                  <div className="volunteering-card-heading">
+                    <h3>{opportunity.title}</h3>
+                    {opportunity.urgent && <span className="volunteering-badge">Urgent</span>}
                   </div>
-                </div>
-                <h3>{opportunity.title}</h3>
-                <p className="opportunity-description">{opportunity.description || 'Join our community and lend a hand.'}</p>
-                <div className="opportunity-details">
-                  <p><span className="detail-icon" aria-hidden="true">◷</span><span>{formatDate(opportunity.startsAt)}</span></p>
-                  {opportunity.location && <p><span className="detail-icon" aria-hidden="true">⌖</span><span>{opportunity.location}</span></p>}
-                </div>
-                <div className="opportunity-card-bottom">
-                  {opportunity.capacity && <span>{opportunity.capacity} volunteer spots</span>}
-                  <button className="opportunity-take-part" type="button">Take Part</button>
-                </div>
-              </article>
-            ))}
+                  {opportunity.description && <p>{opportunity.description}</p>}
+                  <dl>
+                    {date && (
+                      <div>
+                        <dt>When</dt>
+                        <dd><time dateTime={opportunity.startsAt}>{date}</time></dd>
+                      </div>
+                    )}
+                    {opportunity.location && (
+                      <div>
+                        <dt>Where</dt>
+                        <dd>{opportunity.location}</dd>
+                      </div>
+                    )}
+                    {opportunity.capacity != null && (
+                      <div>
+                        <dt>Places</dt>
+                        <dd>{opportunity.capacity}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </article>
+              );
+            })}
           </div>
         )}
-        {!isLoading && !loadError && totalPages > 1 && (
-          <nav className="volunteering-pagination" aria-label="Volunteer opportunity pages">
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-              <button
-                key={pageNumber}
-                type="button"
-                className={page === pageNumber ? 'is-current' : ''}
-                aria-current={page === pageNumber ? 'page' : undefined}
-                aria-label={`Page ${pageNumber}`}
-                onClick={() => setPage(pageNumber)}
-              >
-                {pageNumber}
-              </button>
-            ))}
+
+        {!loading && !error && pageCount > 1 && (
+          <nav className="volunteering-pagination" aria-label="Volunteer opportunities pages">
+            <button
+              type="button"
+              className="volunteering-page-button"
+              disabled={page === 1}
+              onClick={() => setPage((current) => current - 1)}
+            >
+              Previous
+            </button>
+            <span>Page {page} of {pageCount}</span>
+            <button
+              type="button"
+              className="volunteering-page-button"
+              disabled={page >= pageCount}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Next
+            </button>
           </nav>
         )}
-        <p className="volunteering-footnote">Interested in helping? Reach out to the community team after a gathering.</p>
       </section>
     </main>
   );

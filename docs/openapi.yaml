@@ -8,18 +8,20 @@ info:
     SQLAlchemy, Alembic, and psycopg for the API; Supabase PostgreSQL in schema gg.
     Frontend tests use Vitest and backend tests use pytest.
 
-    The health check and public Bible study reading-plan operations are implemented.
-    Other Phase 1 routes remain planned. Phase 2 operations require authentication
-    and must remain unavailable until authorization and consent behavior are implemented.
+    The health check and Bible study reading-plan operations are implemented.
+    Volunteering uses public listings, authenticated member signups, and explicit
+    per-user admin permissions. Account creation remains outside this contract.
 servers:
   - url: /api/v1
     description: Same-origin API base path
 tags:
   - name: System
+  - name: Authentication
   - name: Public content
   - name: Bible study
   - name: Members
   - name: Service requests
+  - name: Volunteering
   - name: Staff
 paths:
   /health:
@@ -43,10 +45,10 @@ paths:
 
   /auth/sessions:
     post:
-      tags: [Members]
+      tags: [Authentication]
       operationId: createSession
-      summary: Sign in with a verified member account
-      description: Phase 2. Account creation and phone verification are not defined by this operation.
+      summary: Sign in with an active, pre-provisioned account
+      description: Account creation and phone verification are handled outside this API.
       security: []
       requestBody:
         required: true
@@ -76,7 +78,7 @@ paths:
         default: { $ref: '#/components/responses/Problem' }
   /auth/sessions/current:
     delete:
-      tags: [Members]
+      tags: [Authentication]
       operationId: revokeCurrentSession
       summary: Sign out the current session
       responses:
@@ -435,16 +437,124 @@ paths:
 
   /volunteer-opportunities:
     get:
-      tags: [Public content]
+      tags: [Volunteering]
       operationId: listVolunteerOpportunities
       summary: List open public volunteer opportunities
       security: []
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
+        - name: urgentOnly
+          in: query
+          description: Results default to urgent opportunities only; set false to see all open opportunities. urgentTotal always counts all urgent opportunities.
+          schema: { type: boolean, default: true }
       responses:
         '200':
           description: Open opportunities
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VolunteerOpportunityPage' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/volunteer-opportunities:
+    get:
+      tags: [Staff, Volunteering]
+      operationId: listManagedVolunteerOpportunities
+      summary: List all volunteer opportunities for volunteer administrators
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paged volunteer opportunities
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VolunteerOpportunityPage' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Staff, Volunteering]
+      operationId: createVolunteerOpportunity
+      summary: Create a volunteer opportunity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VolunteerOpportunityInput' }
+      responses:
+        '201':
+          description: Opportunity created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VolunteerOpportunity' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/volunteer-opportunities/{opportunityId}:
+    patch:
+      tags: [Staff, Volunteering]
+      operationId: updateVolunteerOpportunity
+      summary: Update or close a volunteer opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VolunteerOpportunityUpdate' }
+      responses:
+        '200':
+          description: Opportunity updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VolunteerOpportunity' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /volunteer-opportunities/{opportunityId}/signups:
+    post:
+      tags: [Members, Volunteering]
+      operationId: signUpForVolunteerOpportunity
+      summary: Sign up the current member for an opportunity
+      description: An active member may have one active signup per opportunity; capacity is enforced.
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+      responses:
+        '201':
+          description: Signup created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VolunteerSignup' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/volunteer-opportunities/{opportunityId}/signups:
+    get:
+      tags: [Staff, Volunteering]
+      operationId: listVolunteerOpportunitySignups
+      summary: List active signups for an opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paged active volunteer signups
           content:
             application/json:
               schema:
@@ -452,22 +562,130 @@ paths:
                   - $ref: '#/components/schemas/ItemPage'
                   - type: object
                     properties:
-                      items: { type: array, items: { $ref: '#/components/schemas/VolunteerOpportunity' } }
+                      items: { type: array, items: { $ref: '#/components/schemas/VolunteerSignupItem' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         default: { $ref: '#/components/responses/Problem' }
-  /volunteer-opportunities/{opportunityId}/signups:
-    post:
-      tags: [Members]
-      operationId: signUpForVolunteerOpportunity
-      summary: Sign up the current member for an opportunity
-      description: Phase 2. A member may have one active signup per opportunity.
+  /admin/dashboard:
+    get:
+      tags: [Staff]
+      operationId: getAdminDashboard
+      summary: List the current administrator's explicitly granted modules
+      responses:
+        '200':
+          description: Modules the current administrator can access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDashboard' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/permissions/catalog:
+    get:
+      tags: [Staff]
+      operationId: listAdminPermissionCatalog
+      summary: List fixed administrator permission keys
+      responses:
+        '200':
+          description: Permission catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminPermission' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/users:
+    get:
+      tags: [Staff]
+      operationId: listAdminEligibleUsers
+      summary: Find active consented accounts eligible for admin grants
       parameters:
-        - name: opportunityId
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: search
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '200':
+          description: Paged active users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ItemPage'
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/users/{userId}/permissions:
+    get:
+      tags: [Staff]
+      operationId: listUserAdminPermissions
+      summary: List active permissions for a user
+      parameters:
+        - name: userId
           in: path
           required: true
-          schema: { type: string }
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
       responses:
-        '201': { description: Signup created }
+        '200':
+          description: Active permission grants
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PermissionGrant' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/users/{userId}/permissions/{permissionKey}:
+    put:
+      tags: [Staff]
+      operationId: grantUserAdminPermission
+      summary: Grant one fixed permission to an active user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+        - name: permissionKey
+          in: path
+          required: true
+          schema: { type: string, enum: [volunteering.manage, hymns.manage, case_reports.manage, programs.manage, hawaryat.manage, bible_study.manage, gallery.manage, media_kfl.manage, admin.permissions.manage] }
+      responses:
+        '200':
+          description: Permission grant (idempotent)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermissionGrant' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Staff]
+      operationId: revokeUserAdminPermission
+      summary: Revoke one permission without deleting its grant history
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+        - name: permissionKey
+          in: path
+          required: true
+          schema: { type: string, enum: [volunteering.manage, hymns.manage, case_reports.manage, programs.manage, hawaryat.manage, bible_study.manage, gallery.manage, media_kfl.manage, admin.permissions.manage] }
+      responses:
+        '204': { description: Permission revoked }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         default: { $ref: '#/components/responses/Problem' }
@@ -723,6 +941,94 @@ components:
         capacity: { type: [integer, 'null'], minimum: 1 }
         urgent: { type: boolean }
         status: { type: string, enum: [open, closed, cancelled] }
+    VolunteerOpportunityPage:
+      allOf:
+        - $ref: '#/components/schemas/ItemPage'
+        - type: object
+          required: [urgentTotal]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/VolunteerOpportunity' }
+            urgentTotal: { type: integer, minimum: 0 }
+    VolunteerOpportunityInput:
+      type: object
+      additionalProperties: false
+      required: [divisionId, title]
+      properties:
+        divisionId: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: [string, 'null'], maxLength: 5000 }
+        startsAt: { type: [string, 'null'], format: date-time }
+        location: { type: [string, 'null'], maxLength: 500 }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        urgent: { type: boolean, default: false }
+    VolunteerOpportunityUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        divisionId: { type: string, maxLength: 19, pattern: '^[1-9][0-9]*$' }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: [string, 'null'], maxLength: 5000 }
+        startsAt: { type: [string, 'null'], format: date-time }
+        location: { type: [string, 'null'], maxLength: 500 }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        urgent: { type: boolean }
+        status: { type: string, enum: [open, closed, cancelled] }
+    VolunteerSignup:
+      type: object
+      required: [opportunityId, userId, signedAt]
+      properties:
+        opportunityId: { type: string }
+        userId: { type: string }
+        signedAt: { type: string, format: date-time }
+    VolunteerSignupItem:
+      type: object
+      required: [userId, fullName, signedAt]
+      properties:
+        userId: { type: string }
+        fullName: { type: string }
+        signedAt: { type: string, format: date-time }
+    AdminModule:
+      type: object
+      required: [key, label]
+      properties:
+        key: { type: string }
+        label: { type: string }
+    AdminDashboard:
+      type: object
+      required: [userId, fullName, modules]
+      properties:
+        userId: { type: string }
+        fullName: { type: string }
+        modules:
+          type: array
+          items: { $ref: '#/components/schemas/AdminModule' }
+    AdminPermission:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          enum: [volunteering.manage, hymns.manage, case_reports.manage, programs.manage, hawaryat.manage, bible_study.manage, gallery.manage, media_kfl.manage, admin.permissions.manage]
+        label: { type: string }
+    AdminUser:
+      type: object
+      required: [id, fullName, phone]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        phone: { type: string }
+    PermissionGrant:
+      type: object
+      required: [id, userId, permissionKey, grantedBy, grantedAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        permissionKey: { $ref: '#/components/schemas/AdminPermission/properties/key' }
+        grantedBy: { type: string }
+        grantedAt: { type: string, format: date-time }
 
 security:
   - bearerAuth: []

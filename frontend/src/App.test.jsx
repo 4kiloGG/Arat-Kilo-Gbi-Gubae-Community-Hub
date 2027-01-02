@@ -11,6 +11,13 @@ import { calculateBahreHasab, getEthiopianYear, toEthiopianDate } from './utils/
 vi.mock('./services/api', () => ({
   getReadingPlans: vi.fn().mockResolvedValue([]),
   getReadingPlanItems: vi.fn().mockResolvedValue([]),
+  getVolunteerOpportunitiesPage: vi.fn().mockResolvedValue({
+    items: [],
+    page: 1,
+    pageSize: 12,
+    total: 0,
+    urgentTotal: 0,
+  }),
   getSpiritualResources: vi.fn().mockResolvedValue([]),
   getAcademicResources: vi.fn().mockResolvedValue([]),
   submitContactForm: vi.fn().mockResolvedValue({ ok: true }),

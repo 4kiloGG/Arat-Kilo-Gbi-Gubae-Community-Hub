@@ -26,6 +26,8 @@ def test_all_phase1_tables_create_cleanly_in_sqlite():
         "reading_plans",
         "reading_items",
         "users",
+        "sessions",
+        "admin_permission_grants",
         "divisions",
         "media_assets",
         "posts",
@@ -38,6 +40,7 @@ def test_all_phase1_tables_create_cleanly_in_sqlite():
         "albums",
         "album_photos",
         "volunteer_opportunities",
+        "volunteer_signups",
         "service_requests",
         "fundraising_projects",
         "content_blocks",
@@ -49,10 +52,10 @@ def test_all_phase1_tables_create_cleanly_in_sqlite():
     engine.dispose()
 
 
-def test_alembic_has_single_head_at_runtime_privileges():
+def test_alembic_has_single_head_at_volunteering_admin_access():
     backend_dir = Path(__file__).resolve().parents[1]
     config = Config(str(backend_dir / "alembic.ini"))
     config.set_main_option("script_location", str(backend_dir / "migrations"))
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["0003_runtime_role_privileges"]
+    assert script.get_heads() == ["0004_volunteering_admin_access"]
