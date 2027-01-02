@@ -1,6 +1,6 @@
 # FastAPI backend
 
-This service implements the public Bible study reading-plan endpoints and the health check. It uses FastAPI, SQLAlchemy, Alembic, and PostgreSQL. Routes, use cases, persistence, configuration, and schemas are separate modules so each can be tested independently.
+This service implements Bible study reads, volunteering listings and signups, bearer sessions, and permission-checked administrator APIs. It uses FastAPI, SQLAlchemy, Alembic, and PostgreSQL.
 
 ## Local setup
 
@@ -41,7 +41,15 @@ psql "$env:MIGRATION_DATABASE_URL" -f ..\database\setup_storage_buckets.sql
 psql "$env:MIGRATION_DATABASE_URL" -f ..\database\seed_phase1.sql
 ```
 
-The storage setup creates public-read buckets only; it does not add upload policies. The seed is repeatable, creates no member/admin accounts, and keeps sample content unpublished. Do not seed accounts or attendance thresholds before authentication, permission assignments, and attendance policy are approved.
+The storage setup creates public-read buckets only; it does not add upload policies. The seed is repeatable, creates no member/admin accounts, and keeps sample content unpublished. Account provisioning remains outside the API; attendance thresholds remain unseeded until their policy is approved.
+
+After an approved account-provisioning process creates an active, consented account with a password hash produced by `app.auth.security.hash_password`, bootstrap the first Super Admin as the database owner:
+
+```powershell
+psql "$env:MIGRATION_DATABASE_URL" -f ..\database\bootstrap_super_admin.sql
+```
+
+The bootstrap script grants only `admin.permissions.manage`; it does not grant access to volunteering, hymns, cases, programs, Hawaryat, Bible study, gallery, or Media KFL. The API does not provide public account creation or password reset.
 
 For a local preview without PostgreSQL, point `DATABASE_URL` to SQLite and bootstrap the schema plus curricula in one command:
 
@@ -70,8 +78,19 @@ The importer is repeatable and refuses to replace different readings already sto
 - `GET /api/v1/health`
 - `GET /api/v1/reading-plans`
 - `GET /api/v1/reading-plans/{planId}/items`
+- `POST /api/v1/auth/sessions` and `DELETE /api/v1/auth/sessions/current`
+- `GET /api/v1/volunteer-opportunities` (public, paginated; urgent-only by default, set `urgentOnly=false` to see all open opportunities)
+- `POST /api/v1/volunteer-opportunities/{opportunityId}/signups` (active member)
+- `GET`, `POST /api/v1/admin/volunteer-opportunities`; `PATCH /api/v1/admin/volunteer-opportunities/{opportunityId}`
+- `GET /api/v1/admin/volunteer-opportunities/{opportunityId}/signups`
+- `GET /api/v1/admin/dashboard`
+- Super Admin permission catalog, eligible-user lookup, grant listing, grant, and revoke routes under `/api/v1/admin`
 
-Only active plans are listed. Requesting items for a missing or inactive plan returns 404. Reading progress remains unavailable until member authentication is implemented. Plans and items are served from PostgreSQL. The CSV schedules and JSON link maps under `docs/bible_study/` are import inputs; run `python -m app.bible_study.load_curricula` with `DATABASE_URL` pointing to the target database after applying migrations. The API does not read these files at request time.
+Authentication accepts only pre-provisioned active accounts. Opaque session tokens are stored as SHA-256 hashes and expire after 12 hours. Admin access is granted per user from a fixed permission catalog; `admin.permissions.manage` does not grant content access. The API does not provide account creation or password reset. Apply Alembic migrations through `0004_volunteering_admin_access` before using these routes.
+
+Volunteer opportunity listings include only open opportunities and default to urgent-only; `urgentTotal` counts all urgent opportunities independently of pagination and the `urgentOnly` filter. The volunteering page provides a “See all opportunities” control. Member signups require an active bearer session, are unique per opportunity, and enforce capacity. Volunteer managers can create/update opportunities and view active signups.
+
+Only active Bible study plans are listed. Requesting items for a missing or inactive plan returns 404. Plans and items are served from PostgreSQL. The CSV schedules and JSON link maps under `docs/bible_study/` are import inputs; run `python -m app.bible_study.load_curricula` with `DATABASE_URL` pointing to the target database after applying migrations. The API does not read these files at request time.
 
 ## Tests
 
