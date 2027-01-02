@@ -82,10 +82,6 @@ export async function getReadingPlanItems(planId) {
   return listItems(await apiFetch(`/reading-plans/${encodeURIComponent(planId)}/items`));
 }
 
-export function getVolunteerOpportunities({ page = 1, pageSize = 20 } = {}) {
-  return apiFetch(`/volunteer-opportunities?page=${page}&pageSize=${pageSize}`);
-}
-
 export function healthCheck() {
   return apiFetch('/health');
 }

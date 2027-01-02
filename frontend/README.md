@@ -24,7 +24,7 @@ Public routes (not wrapped in `ProtectedRoute`):
 | `/events` | Events (`መርሐ ግብራት`) | Placeholder |
 | `/gallery` | Gallery (`ፎቶዎች`) | Existing |
 | `/bahre-hasab` | Ethiopian Orthodox calendar (`ባህረ ሐሳብ`) | Existing (reuses `src/utils/ethiopianDate.js`) |
-| `/volunteering` | Volunteering (`በጎ አድራጎት`) | Paginated open opportunities, urgent highlights, and loading/empty/error states; fixture data pending BE-03 |
+| `/volunteering` | Volunteering (`በጎ አድራጎት`) | Placeholder |
 | `/hymns` | Hymns (`መዝሙር`) | Placeholder |
 | `/bible-study` | Four-year Bible study curriculum (`የመጽሐፍ ቅዱስ ጥናት`) | Existing |
 | `/contact` | Contact and feedback form (`አግኙን`) | Existing |
