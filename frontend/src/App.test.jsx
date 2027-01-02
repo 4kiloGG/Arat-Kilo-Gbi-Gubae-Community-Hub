@@ -34,7 +34,7 @@ describe('Application shell routing', () => {
   it.each([
     ['/', /Welcome to Arat Kilo Gibi Gubae/i],
     ['/about', /About Us/i],
-    ['/divisions', /Divisions/i],
+    ['/divisions', /የአገልግሎት ክፍላት/],
     ['/resources', /Resources/i],
     ['/events', /Events/i],
     ['/gallery', /Gallery/i],
@@ -170,7 +170,7 @@ describe('Navbar navigation', () => {
     expect(within(desktopNav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(within(desktopNav).getByRole('link', { name: 'Divisions' }));
-    expect(await screen.findByRole('heading', { name: /Divisions/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /የአገልግሎት ክፍላት/ })).toBeInTheDocument();
     expect(within(desktopNav).getByRole('link', { name: 'Divisions' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -186,7 +186,7 @@ describe('Navbar navigation', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
     await user.click(within(menu).getByRole('link', { name: 'Divisions' }));
-    expect(await screen.findByRole('heading', { name: /Divisions/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /የአገልግሎት ክፍላት/ })).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 

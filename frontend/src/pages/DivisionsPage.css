@@ -1,0 +1,143 @@
+.divisions-page {
+  --division-gold: #c19b4a;
+  --division-card: rgba(6, 78, 59, 0.4);
+  --division-border: rgba(255, 255, 255, 0.1);
+  --division-muted: #94a3b8;
+  --division-text: #cbd5e1;
+}
+
+.divisions-page .divisions-heading {
+  text-align: center;
+  padding: 56px 32px 16px;
+}
+
+.divisions-heading h1 {
+  margin: 0 0 12px;
+  font-size: 44px;
+  background: linear-gradient(90deg, var(--text-main), var(--division-gold));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.divisions-heading p {
+  margin: 0;
+  font-size: 17px;
+  color: var(--division-muted);
+}
+
+.divisions-content {
+  box-sizing: border-box;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.divisions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+.division-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--division-card);
+  border: 1px solid var(--division-border);
+  border-radius: 20px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+
+.division-card h2 {
+  margin: 0;
+  color: var(--division-gold);
+  font-size: 19px;
+}
+
+.division-card p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.division-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.division-child {
+  border-bottom: 1px solid var(--division-border);
+}
+
+.division-child summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.division-child summary::-webkit-details-marker { display: none; }
+
+.division-child summary span {
+  color: var(--division-gold);
+  font-size: 22px;
+}
+
+.division-child[open] summary span { transform: rotate(90deg); }
+
+.division-child p {
+  margin: 0 0 12px;
+  color: var(--division-text);
+}
+
+.division-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--division-gold);
+  color: var(--text-on-primary);
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.division-more-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.division-more[open] .division-more-arrow {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .division-more-arrow { transition: none; }
+}
+
+.division-more p {
+  padding-top: 12px;
+  line-height: 1.8;
+}
+
+.division-card summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .divisions-page .divisions-heading { padding: 32px 16px 16px; }
+  .divisions-heading h1 { font-size: 32px; }
+  .divisions-content { padding: 16px; }
+  .division-card { padding: 22px; }
+}

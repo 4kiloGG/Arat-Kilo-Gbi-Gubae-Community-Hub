@@ -36,7 +36,7 @@ Public routes (accessible without authentication):
 | --- | --- | --- |
 | `/` | Home (`ዋና ገጽ`) | Existing |
 | `/about` | About Us (`ስለ እኛ`) | Placeholder |
-| `/divisions` | Divisions (`ክፍላት`) | Placeholder |
+| `/divisions` | Divisions (`ክፍላት`) | Public page with sample data pending the divisions API |
 | `/resources` | Resources (`ግብአቶች`) | Existing |
 | `/events` | Events (`መርሐ ግብራት`) | Placeholder |
 | `/gallery` | Gallery (`ፎቶዎች`) | Existing |
