@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { loadSampleDivisions } from '../data/divisions';
+import { loadDivisionsData } from '../data/divisions';
 import './DivisionsPage.css';
 
 const byOrder = (a, b) => a.sortOrder - b.sortOrder;
-const displayName = (name) => name.replace(/ \([^)]*\)$/, '');
 const summaryFallback = 'የክፍሉ አጭር መግለጫ በቅርቡ ይታከላል።';
 const detailsFallback = 'የክፍሉ ዝርዝር መግለጫ፣ አገልግሎቶቹና እንቅስቃሴዎቹ በቅርቡ ይታከላሉ።';
 const childFallback = 'የንኡስ ክፍሉ መግለጫ በቅርቡ ይታከላል።';
 
-export default function DivisionsPage({ loadDivisions = loadSampleDivisions }) {
+export default function DivisionsPage({ loadDivisions = loadDivisionsData }) {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('loading');
   const [attempt, setAttempt] = useState(0);
@@ -61,14 +60,14 @@ export default function DivisionsPage({ loadDivisions = loadSampleDivisions }) {
               const subDivisions = [...(children.get(division.id) || [])].sort(byOrder);
               return (
                 <article className="division-card" key={division.id}>
-                  <h2>{displayName(division.name)}</h2>
+                  <h2>{division.name}</h2>
                   <p>{division.summary || summaryFallback}</p>
                   {subDivisions.length > 0 && (
                     <ul aria-label={division.name + ' sub-divisions'}>
                       {subDivisions.map((child) => (
                         <li key={child.id}>
                           <details className="division-child">
-                            <summary>{displayName(child.name)}<span aria-hidden="true">›</span></summary>
+                            <summary>{child.name}<span aria-hidden="true">›</span></summary>
                             <p>{child.details || child.summary || childFallback}</p>
                           </details>
                         </li>

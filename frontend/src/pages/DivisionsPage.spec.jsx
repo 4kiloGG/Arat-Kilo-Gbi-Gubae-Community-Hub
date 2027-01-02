@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import DivisionsPage from './DivisionsPage';
+import { divisions } from '../data/divisions';
 
 describe('DivisionsPage', () => {
   it('shows the twelve divisions and their sub-divisions', async () => {
@@ -12,6 +13,18 @@ describe('DivisionsPage', () => {
     const batch = headings[2].closest('article');
     expect(within(batch).getByText(/ሚዲያ ክፍል/)).toBeInTheDocument();
     expect(within(batch).getByText(/ቦታ ዝግጅት ክፍል/)).toBeInTheDocument();
+  });
+
+  it('shows the short description and expands the long description', async () => {
+    render(<DivisionsPage />);
+    const first = divisions[0];
+    const heading = await screen.findByRole('heading', { name: first.name });
+    const card = within(heading.closest('article'));
+    expect(card.getByText(first.summary)).toBeVisible();
+    const details = card.getByText(first.details);
+    expect(details).not.toBeVisible();
+    await userEvent.click(card.getByText('ተጨማሪ ያንብቡ'));
+    expect(details).toBeVisible();
   });
 
   it('shows an empty state', async () => {
