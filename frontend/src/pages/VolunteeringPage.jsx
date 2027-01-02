@@ -62,7 +62,7 @@ export default function VolunteeringPage() {
     <main id="main" className="container volunteering-page">
       <header className="volunteering-hero">
         <p className="volunteering-eyebrow">Serve the community</p>
-        <h1>Volunteering</h1>
+        <h1>Give your time</h1>
         <p>
           Find a way to support the Gibi Gubae community. Urgent opportunities are shown
           first; choose to see all open opportunities whenever you like.
