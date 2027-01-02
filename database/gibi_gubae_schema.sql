@@ -46,7 +46,7 @@ CREATE TABLE sessions (
   revoked_at timestamptz,
   CHECK (expires_at > created_at)
 );
-CREATE INDEX ON sessions (user_id);
+CREATE INDEX ix_sessions_user_id ON sessions (user_id);
 
 -- 2. ORGANISATION -----------------------------------------------------------
 CREATE TABLE divisions (
@@ -91,6 +91,23 @@ CREATE TABLE role_assignments (
 );
 CREATE UNIQUE INDEX role_one_open ON role_assignments (user_id, role, coalesce(division_id,0))
   WHERE ends_on IS NULL;
+
+-- Admin access is granted per module; permission-management access grants no content access.
+CREATE TABLE admin_permission_grants (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id       bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+  permission_key text NOT NULL CHECK (permission_key IN (
+                  'volunteering.manage','hymns.manage','case_reports.manage',
+                  'programs.manage','hawaryat.manage','bible_study.manage',
+                  'gallery.manage','media_kfl.manage','admin.permissions.manage')),
+  granted_by    bigint NOT NULL REFERENCES users ON DELETE RESTRICT,
+  granted_at    timestamptz NOT NULL DEFAULT now(),
+  revoked_by    bigint REFERENCES users ON DELETE SET NULL,
+  revoked_at    timestamptz
+);
+CREATE UNIQUE INDEX uq_admin_permission_grants_active
+  ON admin_permission_grants (user_id, permission_key) WHERE revoked_at IS NULL;
+CREATE INDEX ix_admin_permission_grants_user_id ON admin_permission_grants (user_id);
 
 -- 3. FAMILIES, HAWARYAT, CONFESSION FATHERS ---------------------------------
 CREATE TABLE families (
