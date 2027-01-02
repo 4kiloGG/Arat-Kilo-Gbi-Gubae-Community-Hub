@@ -96,6 +96,10 @@
   color: var(--text-secondary);
 }
 
+.division-more {
+  margin-top: auto;
+}
+
 .division-more summary {
   display: flex;
   align-items: center;
@@ -128,6 +132,29 @@
 .division-more p {
   padding-top: 12px;
   line-height: 1.8;
+}
+
+/* Animate native details where the browser supports intrinsic-size transitions. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .division-card details {
+    interpolate-size: allow-keywords;
+  }
+
+  .division-card details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 240ms ease, content-visibility 240ms allow-discrete;
+  }
+
+  .division-card details[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .division-card details::details-content {
+      transition: none;
+    }
+  }
 }
 
 .division-card summary:focus-visible {
