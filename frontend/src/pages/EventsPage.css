@@ -37,6 +37,43 @@
   margin-top: 2.5rem;
 }
 
+.events-load-message,
+.events-load-error {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.events-load-error {
+  border-color: var(--color-error-border);
+  background: var(--color-error-bg);
+  color: var(--color-error-text-light);
+}
+
+.events-load-error p {
+  margin: 0;
+}
+
+.events-retry-button {
+  min-height: 42px;
+  margin-top: 0.85rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.events-retry-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .events-section-heading {
   display: flex;
   align-items: end;

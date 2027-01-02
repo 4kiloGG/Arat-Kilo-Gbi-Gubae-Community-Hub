@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { mockDivisions, mockEvents, mockPosts } from '../data/events.js';
 import {
   filterEvents,
@@ -104,10 +104,25 @@ function EventList({ title, events, emptyMessage }) {
   );
 }
 
-export default function EventsPage() {
+export default function EventsPage({ simulateError = false }) {
   const [eventCategory, setEventCategory] = useState(ALL);
   const [postKind, setPostKind] = useState(ALL);
   const [divisionId, setDivisionId] = useState(ALL);
+  const [loadStatus, setLoadStatus] = useState('loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  useEffect(() => {
+    const loadingTimer = window.setTimeout(() => {
+      setLoadStatus(simulateError && loadAttempt === 0 ? 'error' : 'loaded');
+    }, 300);
+
+    return () => window.clearTimeout(loadingTimer);
+  }, [loadAttempt, simulateError]);
+
+  function retryLoading() {
+    setLoadStatus('loading');
+    setLoadAttempt((attempt) => attempt + 1);
+  }
 
   const { upcoming, past } = useMemo(() => (
     partitionEventsByDate(filterEvents(mockEvents, { category: eventCategory }))
@@ -129,6 +144,17 @@ export default function EventsPage() {
         <p>Find upcoming gatherings, look back at past events, and read the latest notices from our divisions.</p>
       </header>
 
+      {loadStatus === 'loading' && (
+        <p className="events-load-message" role="status">Loading events and announcements...</p>
+      )}
+      {loadStatus === 'error' && (
+        <div className="events-load-error" role="alert">
+          <p>Events and announcements could not be loaded. Please try again.</p>
+          <button className="events-retry-button" type="button" onClick={retryLoading}>Retry</button>
+        </div>
+      )}
+
+      {loadStatus === 'loaded' && <>
       <section className="events-section" aria-labelledby="events-section-title">
         <div className="events-section-heading">
           <div>
@@ -186,6 +212,7 @@ export default function EventsPage() {
           <p className="events-empty">No announcements match these filters.</p>
         )}
       </section>
+      </>}
     </main>
   );
 }
