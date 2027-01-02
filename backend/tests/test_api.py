@@ -52,6 +52,20 @@ def test_generated_openapi_exposes_contract_operation_ids_and_path_parameter():
     item_path = document["paths"]["/api/v1/reading-plans/{planId}/items"]["get"]
     assert item_path["operationId"] == "listReadingPlanItems"
     assert item_path["parameters"][0]["name"] == "planId"
+    assert (
+        document["paths"]["/api/v1/volunteer-opportunities"]["get"]["operationId"]
+        == "listVolunteerOpportunities"
+    )
+    assert (
+        document["paths"]["/api/v1/admin/dashboard"]["get"]["operationId"]
+        == "getAdminDashboard"
+    )
+    assert (
+        document["paths"]["/api/v1/admin/users/{userId}/permissions/{permissionKey}"]["put"][
+            "operationId"
+        ]
+        == "grantUserAdminPermission"
+    )
 
 
 def test_reading_plan_endpoint_contract():
