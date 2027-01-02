@@ -1,0 +1,180 @@
+.volunteering-page {
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+.volunteering-hero {
+  max-width: 760px;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.volunteering-eyebrow {
+  margin-bottom: 0.6rem;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.volunteering-hero h1 {
+  margin-bottom: 1rem;
+  color: var(--text-main);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+}
+
+.volunteering-hero > p:not(.volunteering-eyebrow) {
+  margin-bottom: 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.volunteering-toggle,
+.volunteering-page-button {
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  color: var(--text-main);
+  background: var(--surface-elevated);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.volunteering-toggle {
+  border-color: transparent;
+  color: var(--bg-dark);
+  background: var(--primary);
+}
+
+.volunteering-toggle:hover,
+.volunteering-page-button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.volunteering-page-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.volunteering-toggle:focus-visible,
+.volunteering-page-button:focus-visible {
+  outline: 3px solid var(--text-main);
+  outline-offset: 3px;
+}
+
+.volunteering-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.volunteering-results-heading h2 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.volunteering-results-heading .volunteering-eyebrow {
+  margin-bottom: 0.3rem;
+}
+
+.volunteering-count,
+.volunteering-message {
+  color: var(--text-secondary);
+}
+
+.volunteering-message {
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--surface-elevated);
+  line-height: 1.6;
+}
+
+.volunteering-error {
+  border-color: #a33;
+}
+
+.volunteering-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.volunteering-card {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border-accent);
+  border-radius: 1rem;
+  background: var(--card-bg);
+}
+
+.volunteering-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.volunteering-card h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 1.2rem;
+}
+
+.volunteering-card > p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.volunteering-badge {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  color: var(--bg-dark);
+  background: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.volunteering-card dl {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.25rem 0 0;
+}
+
+.volunteering-card dl div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.volunteering-card dt {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.volunteering-card dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.volunteering-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  color: var(--text-secondary);
+}
