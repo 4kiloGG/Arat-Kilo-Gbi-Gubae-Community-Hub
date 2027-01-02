@@ -81,7 +81,8 @@ marked pending until the Gibi Gubae supplies and approves the text.
 
 ### Divisions
 
-Route: `/divisions` — public divisions overview; page content is still in progress.
+Route: `/divisions` — public divisions page with expandable
+sub-divisions and sample data pending API integration.
 
 ### Resources
 
