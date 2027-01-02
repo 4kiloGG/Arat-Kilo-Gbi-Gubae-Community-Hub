@@ -1,9 +1,10 @@
-.divisions-page {
-  --division-gold: #c19b4a;
-  --division-card: rgba(6, 78, 59, 0.4);
-  --division-border: rgba(255, 255, 255, 0.1);
-  --division-muted: #94a3b8;
-  --division-text: #cbd5e1;
+.divisions-page,
+.divisions-page * {
+  font-family: 'Outfit', 'Noto Serif Ethiopic', sans-serif;
+}
+
+.divisions-page [lang="am"] {
+  font-family: 'Noto Serif Ethiopic', 'Outfit', serif;
 }
 
 .divisions-page .divisions-heading {
@@ -13,17 +14,15 @@
 
 .divisions-heading h1 {
   margin: 0 0 12px;
-  font-size: 44px;
-  background: linear-gradient(90deg, var(--text-main), var(--division-gold));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  color: var(--text-main);
 }
 
 .divisions-heading p {
   margin: 0;
-  font-size: 17px;
-  color: var(--division-muted);
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
 }
 
 .divisions-content {
@@ -44,22 +43,23 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: var(--division-card);
-  border: 1px solid var(--division-border);
-  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
   padding: 22px;
   overflow-wrap: anywhere;
 }
 
 .division-card h2 {
   margin: 0;
-  color: var(--division-gold);
-  font-size: 19px;
+  color: #c19b4a;
+  font-size: 1.3rem;
 }
 
 .division-card p {
   margin: 0;
-  line-height: 1.7;
+  color: var(--text-secondary);
+  line-height: 1.65;
 }
 
 .division-card ul {
@@ -69,7 +69,7 @@
 }
 
 .division-child {
-  border-bottom: 1px solid var(--division-border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .division-child summary {
@@ -85,15 +85,15 @@
 .division-child summary::-webkit-details-marker { display: none; }
 
 .division-child summary span {
-  color: var(--division-gold);
-  font-size: 22px;
+  color: var(--primary);
+  font-size: 1.375rem;
 }
 
 .division-child[open] summary span { transform: rotate(90deg); }
 
 .division-child p {
   margin: 0 0 12px;
-  color: var(--division-text);
+  color: var(--text-secondary);
 }
 
 .division-more summary {
@@ -103,7 +103,7 @@
   gap: 8px;
   padding: 12px;
   border-radius: 8px;
-  background: var(--division-gold);
+  background: var(--primary);
   color: var(--text-on-primary);
   text-align: center;
   font-weight: 700;
@@ -137,7 +137,6 @@
 
 @media (max-width: 600px) {
   .divisions-page .divisions-heading { padding: 32px 16px 16px; }
-  .divisions-heading h1 { font-size: 32px; }
   .divisions-content { padding: 16px; }
   .division-card { padding: 22px; }
 }
