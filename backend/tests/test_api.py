@@ -26,6 +26,23 @@ def test_health_endpoint_contract():
     assert response.json() == {"status": "ok", "version": "1.0.0"}
 
 
+def test_unexpected_errors_return_problem_details_without_internal_message():
+    application = create_app()
+
+    def explode():
+        raise RuntimeError("database password must not be exposed")
+
+    application.add_api_route("/api/v1/test-error", explode, methods=["GET"])
+    client = TestClient(application, raise_server_exceptions=False)
+
+    response = client.get("/api/v1/test-error")
+
+    assert response.status_code == 500
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert response.json()["detail"] == "An unexpected error occurred."
+    assert "database password" not in response.text
+
+
 def test_generated_openapi_exposes_contract_operation_ids_and_path_parameter():
     client = TestClient(create_app())
 

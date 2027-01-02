@@ -1,5 +1,8 @@
 -- 4 Kilo Gibi Gubae website: PostgreSQL 15+ schema
 -- Dates are stored as Gregorian DATE / TIMESTAMPTZ. Ethiopian dates are converted in the app.
+-- The API authenticates as gg_api, a LOGIN role granted membership in gg_app (NOLOGIN).
+-- Provision gg_api separately with database/provision_api_role.sql; never store its password here.
+-- The API uses a transaction-local app.user_id for RLS; only the sensitive tables below enable RLS.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS citext;
 CREATE SCHEMA gg;
