@@ -1,0 +1,100 @@
+// Mock records follow the public-content schemas in docs/openapi.yaml.
+// Keep these fixtures separate so an API-backed data source can replace them.
+export const mockDivisions = [
+  {
+    id: 'division-spiritual',
+    parentId: null,
+    slug: 'spiritual-service',
+    name: 'Spiritual Service',
+    summary: 'Prayer and spiritual programs',
+    details: null,
+    sortOrder: 1,
+  },
+  {
+    id: 'division-education',
+    parentId: null,
+    slug: 'education',
+    name: 'Education',
+    summary: 'Learning and study programs',
+    details: null,
+    sortOrder: 2,
+  },
+  {
+    id: 'division-community',
+    parentId: null,
+    slug: 'community-service',
+    name: 'Community Service',
+    summary: 'Community activities and support',
+    details: null,
+    sortOrder: 3,
+  },
+];
+
+export const mockEvents = [
+  {
+    id: 'occurrence-prayer-01',
+    eventId: 'event-prayer-01',
+    title: 'Weekly Prayer Gathering',
+    category: 'prayer',
+    startsAt: '2026-12-20T09:00:00+03:00',
+    endsAt: '2026-12-20T11:00:00+03:00',
+    location: 'Community hall',
+    cancelled: false,
+  },
+  {
+    id: 'occurrence-course-01',
+    eventId: 'event-course-01',
+    title: 'Scripture Study Session',
+    category: 'course',
+    startsAt: '2027-01-02T15:00:00+03:00',
+    endsAt: '2027-01-02T17:00:00+03:00',
+    location: 'Study room',
+    cancelled: false,
+  },
+  {
+    id: 'occurrence-liturgy-01',
+    eventId: 'event-liturgy-01',
+    title: 'Sunday Liturgy',
+    category: 'liturgy',
+    startsAt: '2027-01-10T08:00:00+03:00',
+    endsAt: null,
+    location: 'Church',
+    cancelled: true,
+  },
+];
+
+export const mockPosts = [
+  {
+    id: 'post-announcement-01',
+    divisionId: 'division-community',
+    kind: 'announcement',
+    title: 'Community Gathering Notice',
+    body: 'Members are welcome to join the upcoming community gathering.',
+    coverUrl: null,
+    publishedAt: '2026-12-18T12:00:00+03:00',
+    expiresAt: null,
+    createdAt: '2026-12-18T11:45:00+03:00',
+  },
+  {
+    id: 'post-course-01',
+    divisionId: 'division-education',
+    kind: 'course_ad',
+    title: 'New Study Course',
+    body: 'Registration details will be shared by the education division.',
+    coverUrl: null,
+    publishedAt: '2026-12-19T10:00:00+03:00',
+    expiresAt: null,
+    createdAt: '2026-12-19T09:50:00+03:00',
+  },
+  {
+    id: 'post-volunteer-01',
+    divisionId: 'division-community',
+    kind: 'volunteer_call',
+    title: 'Volunteers Needed',
+    body: null,
+    coverUrl: null,
+    publishedAt: '2026-12-21T14:00:00+03:00',
+    expiresAt: '2027-01-31T23:59:00+03:00',
+    createdAt: '2026-12-21T13:55:00+03:00',
+  },
+];
